@@ -42,6 +42,8 @@ class Settings(BaseSettings):
     aq_mode: Literal["live", "fixture"] = "live"
     http_timeout_s: float = 10.0
     forecast_hours: int = 48
+    # Past hours fetched so the headline NAQI can use CPCB's 24 h / 8 h averages (23 past + current).
+    history_hours: int = 23
     air_cache_ttl_s: int = 900
     geocode_cache_ttl_s: int = 86_400
     cache_max_entries: int = 512

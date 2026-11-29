@@ -160,13 +160,14 @@ class HourPoint(BaseModel):
 
 
 class AirSnapshot(BaseModel):
-    """Current conditions plus the hourly forecast for one rounded location."""
+    """Recent history, current conditions and the hourly forecast for one rounded location."""
 
     latitude: float
     longitude: float
     timezone: str
+    history: list[HourPoint] = Field(default_factory=list, description="Past hours, oldest first.")
     current: HourPoint
-    hourly: list[HourPoint]
+    hourly: list[HourPoint] = Field(description="Forecast starting with the current hour.")
 
 
 # --- Engine output (engine/) -----------------------------------------------------------------
@@ -210,7 +211,8 @@ class Situation(BaseModel):
     """What is driving pollution right now, as detected by the rules engine."""
 
     sources: list[PollutionSource]
-    inversion: bool = Field(description="Low mixing height and weak wind are trapping pollution near the ground.")
+    inversion: bool = Field(description="Low mixing height and weak wind will trap pollution near the ground.")
+    inversion_hours: int = Field(default=0, ge=0, description="Forecast hours in the next 24 h with trapped air.")
     pm_ratio: float | None = Field(default=None, description="PM2.5/PM10; low means coarse dust, high means smoke.")
 
 
