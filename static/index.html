@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="SmogWise turns live air-quality data into a personalised plan for families facing winter smog and urban pollution, and shows the real impact of every choice." />
+    <meta name="color-scheme" content="light dark" />
+    <title>SmogWise · Air-quality coach for families</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/fraunces-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/js/main.js"></script>
+  </head>
+  <body data-band="neutral">
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="wrap header-row">
+        <a class="brand" href="/" aria-label="SmogWise home">
+          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+            <circle cx="16" cy="16" r="15" class="brand-ring" />
+            <path d="M7 13c3-2 6 2 9 0s6-2 9 0M7 19c3-2 6 2 9 0s6-2 9 0" class="brand-wave" />
+          </svg>
+          <span class="brand-name">SmogWise</span>
+        </a>
+        <p class="brand-tagline" data-i18n="tagline">Air-quality coach for families</p>
+        <div class="lang-switch" role="group" aria-label="Language / भाषा">
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">English</button>
+          <button type="button" class="lang-btn" data-lang="hi" aria-pressed="false" lang="hi">हिंदी</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-haze" aria-hidden="true"></div>
+        <div class="wrap hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow" data-i18n="eyebrow">Winter smog · traffic fumes · dust · ozone</p>
+            <h1 id="hero-title" data-i18n="heroTitle">Breathe easier through smog season.</h1>
+            <p class="lede" data-i18n="heroLede">
+              Live air data for your city, a family plan built around whoever is most at risk, and the real impact of every choice.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-light" href="#planner" data-i18n="heroStart">Plan for my family</a>
+              <button type="button" class="btn btn-outline-light" id="sample-btn" data-i18n="heroSample">See a Delhi example</button>
+            </div>
+          </div>
+
+          <div class="hero-visual" aria-hidden="true">
+            <div class="glass-card">
+              <div class="glass-top">
+                <span class="glass-place">New Delhi</span>
+                <span class="glass-live"><span class="live-dot"></span><span data-i18n="demoBadge">Example</span></span>
+              </div>
+              <div class="glass-gauge">
+                <svg class="gauge" viewBox="0 0 200 200">
+                  <circle cx="100" cy="100" r="80" class="gauge-track" />
+                  <circle cx="100" cy="100" r="80" class="gauge-arc gauge-arc-demo" />
+                </svg>
+                <div class="gauge-center">
+                  <span class="gauge-value">327</span>
+                  <span class="gauge-label" data-i18n="demoCategory">Very poor</span>
+                </div>
+              </div>
+              <ul class="glass-stats">
+                <li><strong>−80%</strong><span data-i18n="demoStat1">PM2.5 with an N95</span></li>
+                <li><strong>15–17h</strong><span data-i18n="demoStat2">cleanest window</span></li>
+                <li><strong>12 kg</strong><span data-i18n="demoStat3">CO₂ saved / week</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap features" aria-label="How SmogWise works">
+        <article class="feature">
+          <span class="feature-num" aria-hidden="true">01</span>
+          <h2 class="feature-title" data-i18n="f1Title">Reads your air, hour by hour</h2>
+          <p data-i18n="f1Text">Live forecasts, India's official AQI method, and what is really causing today's pollution.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-num" aria-hidden="true">02</span>
+          <h2 class="feature-title" data-i18n="f2Title">Plans around who is at risk</h2>
+          <p data-i18n="f2Text">Children, elders, asthma or heart conditions change what your family should do today.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-num" aria-hidden="true">03</span>
+          <h2 class="feature-title" data-i18n="f3Title">Shows the impact, in numbers</h2>
+          <p data-i18n="f3Text">Every tip comes with its effect on what you breathe and what you emit, calculated, not guessed.</p>
+        </article>
+      </section>
+
+      <section id="planner" class="wrap planner" aria-labelledby="planner-title">
+        <div class="card form-card">
+          <div class="form-head">
+            <h2 id="planner-title" data-i18n="formTitle">Your place and household</h2>
+            <p class="hint" data-i18n="formIntro">Takes about a minute. Nothing is stored.</p>
+          </div>
+
+          <form id="place-form" class="step" role="search" novalidate>
+            <div class="step-head"><span class="step-num" aria-hidden="true">1</span><label for="city" class="step-title" data-i18n="cityLabel">City</label></div>
+            <div class="search-row">
+              <div class="search-input">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+                <input id="city" name="city" type="search" autocomplete="address-level2" maxlength="80" required data-i18n-placeholder="cityPlaceholder" placeholder="e.g. Delhi, Lucknow, Pune" />
+              </div>
+              <button type="submit" class="btn btn-primary" data-i18n="search">Search</button>
+              <button type="button" class="btn btn-ghost" id="locate-btn">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></svg>
+                <span data-i18n="locate">Use my location</span>
+              </button>
+            </div>
+            <p id="place-status" class="hint" role="status" aria-live="polite"></p>
+            <ul id="place-results" class="place-results" aria-label="Matching places"></ul>
+          </form>
+
+          <form id="plan-form" novalidate>
+            <fieldset class="step">
+              <legend class="step-head"><span class="step-num" aria-hidden="true">2</span><span class="step-title" data-i18n="householdLegend">Who lives at home?</span></legend>
+              <div class="steppers">
+                <div class="stepper"><label for="n-adults" data-i18n="group.adults">Adults</label><div class="stepper-control"><button type="button" class="step-btn" data-step="-1" data-target="n-adults" tabindex="-1" aria-hidden="true">−</button><input id="n-adults" type="number" name="adults" value="2" min="0" max="10" inputmode="numeric" /><button type="button" class="step-btn" data-step="1" data-target="n-adults" tabindex="-1" aria-hidden="true">+</button></div></div>
+                <div class="stepper"><label for="n-children" data-i18n="group.children">Children (under 12)</label><div class="stepper-control"><button type="button" class="step-btn" data-step="-1" data-target="n-children" tabindex="-1" aria-hidden="true">−</button><input id="n-children" type="number" name="children" value="0" min="0" max="10" inputmode="numeric" /><button type="button" class="step-btn" data-step="1" data-target="n-children" tabindex="-1" aria-hidden="true">+</button></div></div>
+                <div class="stepper"><label for="n-elderly" data-i18n="group.elderly">Older adults (65+)</label><div class="stepper-control"><button type="button" class="step-btn" data-step="-1" data-target="n-elderly" tabindex="-1" aria-hidden="true">−</button><input id="n-elderly" type="number" name="elderly" value="0" min="0" max="10" inputmode="numeric" /><button type="button" class="step-btn" data-step="1" data-target="n-elderly" tabindex="-1" aria-hidden="true">+</button></div></div>
+                <div class="stepper"><label for="n-respiratory" data-i18n="group.respiratory">Asthma / COPD</label><div class="stepper-control"><button type="button" class="step-btn" data-step="-1" data-target="n-respiratory" tabindex="-1" aria-hidden="true">−</button><input id="n-respiratory" type="number" name="respiratory" value="0" min="0" max="10" inputmode="numeric" /><button type="button" class="step-btn" data-step="1" data-target="n-respiratory" tabindex="-1" aria-hidden="true">+</button></div></div>
+                <div class="stepper"><label for="n-cardiac" data-i18n="group.cardiac">Heart condition</label><div class="stepper-control"><button type="button" class="step-btn" data-step="-1" data-target="n-cardiac" tabindex="-1" aria-hidden="true">−</button><input id="n-cardiac" type="number" name="cardiac" value="0" min="0" max="10" inputmode="numeric" /><button type="button" class="step-btn" data-step="1" data-target="n-cardiac" tabindex="-1" aria-hidden="true">+</button></div></div>
+                <div class="stepper"><label for="n-pregnant" data-i18n="group.pregnant">Pregnant</label><div class="stepper-control"><button type="button" class="step-btn" data-step="-1" data-target="n-pregnant" tabindex="-1" aria-hidden="true">−</button><input id="n-pregnant" type="number" name="pregnant" value="0" min="0" max="10" inputmode="numeric" /><button type="button" class="step-btn" data-step="1" data-target="n-pregnant" tabindex="-1" aria-hidden="true">+</button></div></div>
+              </div>
+            </fieldset>
+
+            <fieldset class="step">
+              <legend class="step-head"><span class="step-num" aria-hidden="true">3</span><span class="step-title" data-i18n="lifeLegend">Daily life</span></legend>
+              <div class="fields">
+                <label class="field"><span data-i18n="commute">Commute</span><select name="commute_mode" data-options="commute_mode"></select></label>
+                <label class="field"><span data-i18n="commuteKm">One-way distance (km)</span><input type="number" name="commute_km" value="8" min="0" max="100" step="0.5" inputmode="decimal" /></label>
+                <label class="field"><span data-i18n="exercise">Outdoor exercise</span><select name="exercise" data-options="exercise"></select></label>
+                <label class="field"><span data-i18n="cooking">Cooking fuel</span><select name="cooking_fuel" data-options="cooking_fuel"></select></label>
+                <label class="field"><span data-i18n="heating">Heating</span><select name="heating" data-options="heating"></select></label>
+                <label class="field"><span data-i18n="room">Main room size (m²)</span><input type="number" name="room_m2" value="14" min="5" max="100" inputmode="decimal" /></label>
+              </div>
+              <div class="toggles">
+                <label class="toggle"><input type="checkbox" name="indoor_smoke" /><span class="toggle-box" aria-hidden="true"></span><span data-i18n="smoke">Smoking or incense indoors</span></label>
+                <label class="toggle"><input type="checkbox" name="has_purifier" /><span class="toggle-box" aria-hidden="true"></span><span data-i18n="purifier">We have an air purifier</span></label>
+                <label class="toggle"><input type="checkbox" name="has_n95" /><span class="toggle-box" aria-hidden="true"></span><span data-i18n="n95">We have N95 masks</span></label>
+              </div>
+            </fieldset>
+
+            <div class="submit-row">
+              <p id="chosen-place" class="chosen" aria-live="polite"></p>
+              <button type="submit" class="btn btn-primary btn-lg" id="plan-btn">
+                <span data-i18n="submit">Build my plan</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+              </button>
+            </div>
+          </form>
+          <p id="form-error" class="alert" role="alert" hidden></p>
+          <div id="loading" class="loading" role="status" aria-live="polite" hidden>
+            <span class="pulse" aria-hidden="true"></span><span data-i18n="loading">Reading live air data and building your plan…</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="results" class="wrap results" aria-labelledby="results-title" hidden>
+        <div class="results-head">
+          <h2 id="results-title" tabindex="-1" data-i18n="resultsTitle">Today's plan</h2>
+          <button type="button" class="btn btn-ghost" id="print-btn" data-i18n="print">Print plan</button>
+        </div>
+        <p id="mode-note" class="mode-note" hidden></p>
+        <p id="urgent-note" class="urgent" role="alert" hidden></p>
+
+        <div class="overview">
+          <article class="card aqi-card" aria-labelledby="aqi-heading">
+            <h3 id="aqi-heading" class="card-kicker"></h3>
+            <div class="aqi-figure">
+              <div class="aqi-gauge">
+                <svg class="gauge" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+                  <circle cx="100" cy="100" r="80" class="gauge-track" />
+                  <circle cx="100" cy="100" r="80" class="gauge-arc" id="aqi-arc" />
+                </svg>
+                <p class="aqi-number" id="aqi-number"></p>
+              </div>
+              <div>
+                <p class="aqi-category" id="aqi-category"></p>
+                <p class="aqi-meta" id="aqi-meta"></p>
+              </div>
+            </div>
+            <p class="aqi-scale-label" data-i18n="scaleLabel">India National AQI (0–500)</p>
+            <div class="aqi-scale" aria-hidden="true"><span id="aqi-marker" class="aqi-marker"></span></div>
+            <p id="inversion" class="inversion" hidden></p>
+          </article>
+
+          <article class="card summary-card" aria-labelledby="summary-heading">
+            <h3 id="summary-heading" class="card-kicker" data-i18n="summaryTitle">In short</h3>
+            <p id="summary" class="summary"></p>
+            <h4 class="mini-title" data-i18n="causesTitle">Likely causes</h4>
+            <ul id="sources" class="chips"></ul>
+            <h4 class="mini-title" data-i18n="riskTitle">Who is at risk</h4>
+            <ul id="risks" class="risk-list"></ul>
+          </article>
+        </div>
+
+        <article class="card forecast-card" aria-labelledby="forecast-heading">
+          <div class="forecast-head">
+            <h3 id="forecast-heading" class="card-kicker" data-i18n="forecastTitle">Next 24 hours</h3>
+            <ul class="windows" id="windows"></ul>
+          </div>
+          <div id="forecast-chart" class="forecast-chart"></div>
+          <details class="forecast-table">
+            <summary data-i18n="forecastTable">View forecast as a table</summary>
+            <table>
+              <thead><tr><th scope="col" data-i18n="colHour">Hour</th><th scope="col">AQI</th><th scope="col" data-i18n="colCategory">Category</th></tr></thead>
+              <tbody id="forecast-rows"></tbody>
+            </table>
+          </details>
+        </article>
+
+        <div class="card plan-card">
+          <div class="tablist" role="tablist" aria-label="Plan sections">
+            <button type="button" role="tab" id="tab-routine" aria-controls="panel-routine" aria-selected="true" data-i18n="tabRoutine">Daily routine</button>
+            <button type="button" role="tab" id="tab-indoor" aria-controls="panel-indoor" aria-selected="false" tabindex="-1" data-i18n="tabIndoor">Indoor air</button>
+            <button type="button" role="tab" id="tab-swaps" aria-controls="panel-swaps" aria-selected="false" tabindex="-1" data-i18n="tabSwaps">Greener swaps</button>
+            <button type="button" role="tab" id="tab-impact" aria-controls="panel-impact" aria-selected="false" tabindex="-1" data-i18n="tabImpact">Your impact</button>
+          </div>
+          <section id="panel-routine" role="tabpanel" aria-labelledby="tab-routine" tabindex="0"><ol class="items" id="list-routine"></ol></section>
+          <section id="panel-indoor" role="tabpanel" aria-labelledby="tab-indoor" tabindex="0" hidden><ol class="items" id="list-indoor"></ol></section>
+          <section id="panel-swaps" role="tabpanel" aria-labelledby="tab-swaps" tabindex="0" hidden><ol class="items" id="list-swaps"></ol></section>
+          <section id="panel-impact" role="tabpanel" aria-labelledby="tab-impact" tabindex="0" hidden>
+            <p class="hint" data-i18n="impactIntro">Your biggest wins today, calculated by SmogWise from the live air data, not by the AI.</p>
+            <ul class="highlights" id="highlights"></ul>
+          </section>
+        </div>
+
+        <p id="disclaimer" class="disclaimer"></p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p data-i18n="footerData">Air data: Open-Meteo (CAMS forecasts). Index: CPCB National Air Quality Index. Plan text: Groq-hosted open model, checked against SmogWise's own calculations.</p>
+        <p data-i18n="footerNote">General guidance, not medical advice.</p>
+      </div>
+    </footer>
+  </body>
+</html>
