@@ -41,6 +41,8 @@ class Settings(BaseSettings):
     # Air data: live Open-Meteo in production, recorded fixture in tests and CI (no network).
     aq_mode: Literal["live", "fixture"] = "live"
     http_timeout_s: float = 10.0
+    upstream_retries: int = 1
+    upstream_retry_delay_s: float = 1.0
     forecast_hours: int = 48
     # Past hours fetched so the headline NAQI can use CPCB's 24 h / 8 h averages (23 past + current).
     history_hours: int = 23

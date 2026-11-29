@@ -6,6 +6,7 @@ run concurrently, and results are cached per rounded location for the configured
 
 import asyncio
 import json
+import logging
 from datetime import datetime
 from functools import lru_cache
 from typing import Any, Protocol
@@ -30,6 +31,8 @@ AIR_VARIABLES = {
 AIR_HOURLY = ",".join([*AIR_VARIABLES.values(), "us_aqi"])
 WEATHER_HOURLY = "wind_speed_10m,boundary_layer_height,temperature_2m"
 FAILURE_MESSAGE = "Live air-quality data is temporarily unavailable for this place. Please try again shortly."
+
+logger = logging.getLogger(__name__)
 
 
 class AirProvider(Protocol):
@@ -99,16 +102,32 @@ class LiveAirProvider:
             "forecast_hours": self._settings.forecast_hours,
             "past_hours": self._settings.history_hours,
         }
-        timeout = self._settings.http_timeout_s
         air, weather = await asyncio.gather(
-            fetch_json(self._client, OPEN_METEO_AIR_URL, {**params, "hourly": AIR_HOURLY}, timeout, FAILURE_MESSAGE),
-            fetch_json(
-                self._client, OPEN_METEO_WEATHER_URL, {**params, "hourly": WEATHER_HOURLY}, timeout, FAILURE_MESSAGE
-            ),
+            self._get(OPEN_METEO_AIR_URL, {**params, "hourly": AIR_HOURLY}),
+            self._get(OPEN_METEO_WEATHER_URL, {**params, "hourly": WEATHER_HOURLY}),
+            return_exceptions=True,
         )
+        if isinstance(air, BaseException):
+            raise air
+        if isinstance(weather, BaseException):
+            # Weather only refines inversion detection; a plan from air data alone is still useful.
+            logger.warning("weather unavailable; continuing without wind and mixing-height data")
+            weather = {}
         snapshot = parse_snapshot(air, weather, self._settings.history_hours)
         self._cache.set(key, snapshot)
         return snapshot
+
+    async def _get(self, url: str, params: dict[str, str | int | float]) -> dict[str, Any]:
+        settings = self._settings
+        return await fetch_json(
+            self._client,
+            url,
+            params,
+            settings.http_timeout_s,
+            FAILURE_MESSAGE,
+            retries=settings.upstream_retries,
+            retry_delay_s=settings.upstream_retry_delay_s,
+        )
 
 
 @lru_cache(maxsize=1)

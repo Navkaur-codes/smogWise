@@ -98,6 +98,17 @@ def test_live_provider_maps_failures_to_safe_error(settings: Settings, response:
         asyncio.run(provider.fetch(DELHI))
 
 
+def test_live_provider_continues_without_weather(settings: Settings) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if "air-quality" in request.url.host:
+            return httpx.Response(200, json=RECORDED["air"])
+        return httpx.Response(503)
+
+    snapshot = asyncio.run(_live(handler, settings).fetch(DELHI))
+    assert snapshot.current.readings.pm2_5 is not None
+    assert snapshot.current.boundary_layer_m is None
+
+
 def test_live_provider_maps_network_errors(settings: Settings) -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         raise httpx.ConnectTimeout("slow", request=request)

@@ -40,7 +40,7 @@ def series(values: list[float], field: str = "pm2_5", *, start: datetime = START
 @pytest.fixture
 def settings() -> Settings:
     """Isolated settings: mock AI, fixture air data, no .env file."""
-    return Settings(_env_file=None, llm_mode="mock", aq_mode="fixture")
+    return Settings(_env_file=None, llm_mode="mock", aq_mode="fixture", upstream_retry_delay_s=0)
 
 
 @pytest.fixture

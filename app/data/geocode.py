@@ -52,7 +52,13 @@ class Geocoder:
             "format": "json",
         }
         payload = await fetch_json(
-            self._client, OPEN_METEO_GEOCODE_URL, params, self._settings.http_timeout_s, FAILURE_MESSAGE
+            self._client,
+            OPEN_METEO_GEOCODE_URL,
+            params,
+            self._settings.http_timeout_s,
+            FAILURE_MESSAGE,
+            retries=self._settings.upstream_retries,
+            retry_delay_s=self._settings.upstream_retry_delay_s,
         )
         results = parse_results(payload)
         self._cache.set(key, results)
