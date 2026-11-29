@@ -10,7 +10,7 @@ from app.api import get_geocoder, load_sample_plan
 from app.config import SAMPLE_PLAN_PATH, Settings, get_settings
 from app.errors import SampleUnavailableError, UpstreamServiceError
 from app.main import create_app, validation_message
-from app.middleware import SECURITY_HEADERS
+from app.middleware import CACHE_API, CACHE_FONTS, CACHE_REVALIDATE, SECURITY_HEADERS, cache_control_for
 from app.schemas import DISCLAIMER, GeocodeResult, PlanResponse
 from tests.conftest import PLAN_BODY
 
@@ -178,3 +178,24 @@ def test_body_without_length_is_411() -> None:
     response = body_size_error(None, 100)
     assert response is not None and response.status_code == 411
     assert body_size_error("50", 100) is None
+
+
+@pytest.mark.parametrize(
+    ("path", "expected"),
+    [
+        ("/api/plan", CACHE_API),
+        ("/fonts/inter-latin-400-normal.woff2", CACHE_FONTS),
+        ("/js/main.js", CACHE_REVALIDATE),
+        ("/", CACHE_REVALIDATE),
+    ],
+)
+def test_cache_control_by_path(path: str, expected: str) -> None:
+    assert cache_control_for(path) == expected
+
+
+def test_cache_headers_on_responses(client: TestClient) -> None:
+    assert client.get("/api/health").headers["cache-control"] == CACHE_API
+    assert client.get("/fonts/inter-latin-400-normal.woff2").headers["cache-control"] == CACHE_FONTS
+    styles = client.get("/styles.css")
+    assert styles.headers["cache-control"] == CACHE_REVALIDATE
+    assert "etag" in styles.headers  # lets the browser revalidate cheaply

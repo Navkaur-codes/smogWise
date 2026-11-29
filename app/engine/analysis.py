@@ -1,7 +1,8 @@
 """Entry point of the rules engine: air snapshot + household profile -> Analysis (no AI, no I/O)."""
 
+from app.engine.actions.context import CatalogContext
 from app.engine.aqi import compute_aqi, cpcb_average
-from app.engine.catalog import CatalogContext, build_catalog, has_high_risk
+from app.engine.catalog import build_catalog, has_high_risk
 from app.engine.constants import (
     AIRING_WINDOW_HOURS,
     FORECAST_STRIP_HOURS,

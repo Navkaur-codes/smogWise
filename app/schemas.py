@@ -31,6 +31,7 @@ MAX_ROOM_M2 = 100.0
 MAX_ROUTINE_ITEMS = 8
 MAX_INDOOR_ITEMS = 6
 MAX_SWAP_ITEMS = 5
+MAX_COMMUNITY_ITEMS = 4
 # Browser-supplied weather: 23 past + 48 forecast hours fit easily; anything larger is rejected.
 MAX_WEATHER_HOURS = 96
 MAX_WIND_KMH = 300.0
@@ -50,7 +51,7 @@ NaqiCategory = Literal["good", "satisfactory", "moderate", "poor", "very_poor", 
 RiskTier = Literal["low", "moderate", "high", "very_high"]
 MemberGroup = Literal["adults", "children", "elderly", "respiratory", "cardiac", "pregnant"]
 PollutionSource = Literal["winter_smog", "traffic", "dust", "ozone", "industrial", "episodic_spike", "indoor"]
-ActionCategory = Literal["routine", "indoor", "swap"]
+ActionCategory = Literal["routine", "indoor", "swap", "community"]
 
 
 class StrictModel(BaseModel):
@@ -298,6 +299,7 @@ class LLMPlan(BaseModel):
     routine: list[LLMItem] = Field(default_factory=list, max_length=MAX_ROUTINE_ITEMS)
     indoor: list[LLMItem] = Field(default_factory=list, max_length=MAX_INDOOR_ITEMS)
     swaps: list[LLMItem] = Field(default_factory=list, max_length=MAX_SWAP_ITEMS)
+    community: list[LLMItem] = Field(default_factory=list, max_length=MAX_COMMUNITY_ITEMS)
 
 
 # --- API response ----------------------------------------------------------------------------
@@ -327,6 +329,7 @@ class PlanResponse(BaseModel):
     routine: list[PlanItem]
     indoor: list[PlanItem]
     swaps: list[PlanItem]
+    community: list[PlanItem]
     urgent_note: str | None = None
     disclaimer: str = DISCLAIMER
     is_demo: bool = False

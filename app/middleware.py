@@ -26,6 +26,13 @@ SECURITY_HEADERS = {
 }
 GZIP_MIN_BYTES = 1024
 
+# Fonts never change, so browsers may keep them for a year. Pages, styles and scripts are not
+# fingerprinted, so browsers revalidate them (cheap 304s via ETag) and a redeploy is never half-cached.
+# API responses can hold personal household details, so they are never stored.
+CACHE_FONTS = "public, max-age=31536000, immutable"
+CACHE_REVALIDATE = "no-cache"
+CACHE_API = "no-store"
+
 CallNext = Callable[[Request], Awaitable[Response]]
 
 
@@ -38,6 +45,15 @@ def body_size_error(content_length: str | None, max_bytes: int) -> JSONResponse 
     if int(content_length) > max_bytes:
         return JSONResponse(status_code=413, content={"detail": "The request is too large."})
     return None
+
+
+def cache_control_for(path: str) -> str:
+    """Cache-Control value for a request path."""
+    if path.startswith("/api/"):
+        return CACHE_API
+    if path.startswith("/fonts/"):
+        return CACHE_FONTS
+    return CACHE_REVALIDATE
 
 
 def register_middleware(app: FastAPI, settings: Settings) -> None:
@@ -56,4 +72,5 @@ def register_middleware(app: FastAPI, settings: Settings) -> None:
     async def add_security_headers(request: Request, call_next: CallNext) -> Response:
         response = await call_next(request)
         response.headers.update(SECURITY_HEADERS)
+        response.headers.setdefault("Cache-Control", cache_control_for(request.url.path))
         return response

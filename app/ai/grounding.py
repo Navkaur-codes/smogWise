@@ -9,6 +9,7 @@ import logging
 from collections.abc import Iterable
 
 from app.schemas import (
+    MAX_COMMUNITY_ITEMS,
     MAX_INDOOR_ITEMS,
     MAX_ROUTINE_ITEMS,
     MAX_SWAP_ITEMS,
@@ -25,6 +26,7 @@ SECTION_LIMITS: dict[ActionCategory, int] = {
     "routine": MAX_ROUTINE_ITEMS,
     "indoor": MAX_INDOOR_ITEMS,
     "swap": MAX_SWAP_ITEMS,
+    "community": MAX_COMMUNITY_ITEMS,
 }
 
 
@@ -32,6 +34,7 @@ def _model_items(plan: LLMPlan) -> Iterable[LLMItem]:
     yield from plan.routine
     yield from plan.indoor
     yield from plan.swaps
+    yield from plan.community
 
 
 def ground_plan(plan: LLMPlan, catalog: list[Action]) -> dict[ActionCategory, list[PlanItem]]:

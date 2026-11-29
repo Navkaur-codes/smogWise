@@ -63,6 +63,7 @@ const EN = {
   tabRoutine: "Daily routine",
   tabIndoor: "Indoor air",
   tabSwaps: "Greener swaps",
+  tabCommunity: "Community",
   tabImpact: "Your impact",
   impactIntro: "Your biggest wins today, calculated by SmogWise from the live air data, not by the AI.",
   footerData:
@@ -154,6 +155,7 @@ const HI = {
   tabRoutine: "दिनचर्या",
   tabIndoor: "घर की हवा",
   tabSwaps: "हरित विकल्प",
+  tabCommunity: "समुदाय",
   tabImpact: "आपका असर",
   impactIntro: "आज आपके सबसे बड़े फ़ायदे — लाइव वायु डेटा से SmogWise ने गणना की है, AI ने नहीं।",
   footerData:
@@ -251,6 +253,7 @@ const LABELS = {
       pm10_level: "average PM10 today",
       co2_saved: "emissions avoided",
       commute_trips: "fewer commute trips",
+      naqi_now: "today's air quality index",
     },
     unit: {},
   },
@@ -316,6 +319,7 @@ const LABELS = {
       pm10_level: "आज का औसत PM10",
       co2_saved: "उत्सर्जन में कमी",
       commute_trips: "कम आवागमन यात्राएँ",
+      naqi_now: "आज का वायु गुणवत्ता सूचकांक",
     },
     unit: { "cig/day": "सिगरेट/दिन", "kg CO₂/week": "किग्रा CO₂/सप्ताह", "µg/day": "µg/दिन" },
   },

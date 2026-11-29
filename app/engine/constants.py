@@ -104,6 +104,8 @@ MAX_AIRING_NAQI: Final = 200
 # Local hours used to compare typical activity times against the forecast.
 EXERCISE_HOUR: Final[dict[str, int]] = {"morning": 7, "evening": 18}
 RUSH_HOURS: Final[frozenset[int]] = frozenset({8, 9, 10, 17, 18, 19, 20})
+# Daylight hours between the rush peaks, used as the traffic "off-peak" comparison.
+TRAFFIC_OFF_PEAK_HOURS: Final[frozenset[int]] = frozenset(range(11, 17))
 OZONE_LOW_HOURS: Final[frozenset[int]] = frozenset({6, 7, 8, 9})
 OZONE_PEAK_HOURS: Final[frozenset[int]] = frozenset({12, 13, 14, 15, 16})
 # Smallest improvement worth recommending a change of routine for.

@@ -3,7 +3,7 @@
 import pytest
 
 from app.engine import impact as fx
-from app.engine.catalog import PRIVATE_MOTOR_MODES
+from app.engine.actions.context import PRIVATE_MOTOR_MODES
 from app.engine.constants import CIGARETTE_PM25_UGM3, COMMUTE_CO2_KG_PER_KM
 
 

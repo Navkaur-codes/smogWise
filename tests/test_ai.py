@@ -210,3 +210,10 @@ def test_generator_selection(settings: Settings) -> None:
 
 def test_shared_client_is_reused() -> None:
     assert shared_groq_client("k", 10.0) is shared_groq_client("k", 10.0)
+
+
+def test_grounding_routes_community_actions(analysis: Analysis) -> None:
+    community_ids = [a.action_id for a in analysis.catalog if a.category == "community"]
+    assert community_ids  # Delhi winter smog with a child: report_burning, school_air_plan, ...
+    plan = LLMPlan(summary="s", community=[LLMItem(**_item(action_id)) for action_id in community_ids])
+    assert [i.action_id for i in ground_plan(plan, analysis.catalog)["community"]] == community_ids

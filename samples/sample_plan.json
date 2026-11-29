@@ -5,7 +5,7 @@
     "name": "New Delhi, Delhi, India"
   },
   "timezone": "Asia/Kolkata",
-  "generated_at": "2026-11-29T09:38:40.396902Z",
+  "generated_at": "2026-11-29T15:31:13.309465Z",
   "language": "en",
   "aqi": {
     "naqi": 327,
@@ -436,19 +436,51 @@
           "label": "emissions avoided"
         }
       ]
-    },
+    }
+  ],
+  "community": [
     {
       "action_id": "report_burning",
       "title": "Report open burning in your area",
       "why": "Garbage, leaf and crop burning feed winter smog; community reporting gets it stopped.",
       "time_slot": null,
-      "category": "swap",
+      "category": "community",
       "impacts": [
         {
           "metric": "cigarettes_outdoor",
           "value": 7.5,
           "unit": "cig/day",
           "label": "today's outdoor air equals"
+        }
+      ]
+    },
+    {
+      "action_id": "school_air_plan",
+      "title": "Ask the school for a poor-air routine",
+      "why": "Children spend hours at school; indoor assemblies and closed windows protect every child in the class.",
+      "time_slot": "Poor-air days",
+      "category": "community",
+      "impacts": [
+        {
+          "metric": "pm25_inhaled",
+          "value": 40.0,
+          "unit": "%",
+          "label": "less PM2.5 for children at school"
+        }
+      ]
+    },
+    {
+      "action_id": "check_on_neighbours",
+      "title": "Check on older neighbours",
+      "why": "Older and unwell people are hit hardest on the worst days and may not have help sealing a room.",
+      "time_slot": "Today",
+      "category": "community",
+      "impacts": [
+        {
+          "metric": "naqi_now",
+          "value": 327.0,
+          "unit": "AQI",
+          "label": "today's air quality index"
         }
       ]
     }

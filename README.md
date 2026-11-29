@@ -1,10 +1,11 @@
 # SmogWise — Urban Air Quality Assistant
 
-**PromptWars Virtual · Challenge 6.** SmogWise is a GenAI assistant that helps families and communities get through severe winter smog and everyday urban air pollution. Choose a city (or use your location) and describe your household. SmogWise then reads the live air forecast, works out what is causing today's pollution and who in the home is most at risk, and produces a personalised plan with three parts:
+**PromptWars Virtual · Challenge 6.** SmogWise is a GenAI assistant that helps families and communities get through severe winter smog and everyday urban air pollution. Choose a city (or use your location) and describe your household. SmogWise then reads the live air forecast, works out what is causing today's pollution and who in the home is most at risk, and produces a personalised plan with four parts:
 
 - low-emission daily routines
 - indoor air-quality hacks
 - sustainable swaps
+- community actions to take with neighbours, the RWA or the school
 
 Every recommendation shows its **direct impact as a number**, and the server calculates those numbers itself. The AI is never trusted to supply them.
 
@@ -38,7 +39,8 @@ Pollution also changes with the season and the city. Traffic NO₂, construction
 | **…and urban air pollution** | Seven named detectors identify the likely source: winter smog, traffic (NO₂/CO), dust (PM2.5/PM10 ratio), ozone, industrial SO₂, short forecast spikes, and indoor smoke. Advice targets that source. For example, Mumbai on an ozone day gets "be active before 10:00", not Delhi's smog advice. |
 | **Low-emission daily routines** | N95 use, shifting exercise to the clean window, indoor play for children, car air recirculation, avoiding rush hour, planning around spikes. |
 | **Indoor air-quality hacks** | Sealing the home, timed airing, a purifier or a budget fan-plus-MERV-13 filter, kitchen exhaust, no incense or mosquito coils, wet-mopping on dust days. |
-| **Sustainable alternatives** | LPG/PNG/induction instead of wood or kerosene, electric heating instead of an angithi, metro/bus, walking or cycling (only when the air allows), a work-from-home day, carpooling, reporting open burning. |
+| **Sustainable alternatives** | LPG/PNG/induction instead of wood or kerosene, electric heating instead of an angithi, metro/bus, walking or cycling (only when the air allows), a work-from-home day, carpooling. |
+| **…for families *and communities*** | A Community tab with actions to take together: report open burning (smog days) or uncovered construction dust (dust days) on the CPCB Sameer app, ask the school to move assemblies and sports indoors (families with children, poor air), and check on older neighbours (very poor air). |
 | **Tailored to location** | Live Open-Meteo (CAMS) data for any city worldwide, through search or browser geolocation. Coordinates are rounded to about 1 km. |
 | **Tailored to lifestyle** | Household make-up, commute mode and distance, exercise time, cooking fuel, heating, indoor smoke, and whether you own a purifier or N95s. All of these switch actions on or off and change their numbers. |
 | **Clearly explain the direct impact** | Each item shows server-computed figures such as "80 % less PM2.5 breathed in", "90 % lower PM2.5 in that room", "2.4 cigarette-equivalents avoided per day" or "12 kg CO₂ per week". The Impact tab summarises the biggest wins. |
@@ -55,7 +57,7 @@ The design rule is **decisions and numbers come from code, words come from AI**:
    - `risk.py`: a risk tier for each household group.
    - `windows.py`: the cleanest daylight windows.
    - `impact.py`: dose, cigarette-equivalence, purifier mass balance, and commute CO₂.
-   - `catalog.py`: 21 explicit rules that decide which actions apply today and attach their computed impacts.
+   - `actions/`: 24 explicit rules, one module per plan section (`routine.py`, `indoor.py`, `swaps.py`, `community.py`), that decide which actions apply today and attach their computed impacts. `catalog.py` assembles them.
 
    Every threshold and emission factor is a named constant with its source in `constants.py`.
 2. **GenAI layer** (Groq, `openai/gpt-oss-120b`, JSON mode) in `app/ai/`:
@@ -102,6 +104,7 @@ app/
   middleware.py    CSP + security headers, body-size guard, gzip · rate_limit.py
   data/            Open-Meteo clients (air, geocode), TTL cache, safe HTTP helper
   engine/          constants, aqi, sources, risk, windows, impact, catalog, analysis
+    actions/       context, routine, indoor, swaps, community (one rule module per plan section)
   ai/              prompts, llm_client (Groq + mock), grounding
 static/            index.html, styles.css, fonts/, js/ (main, api, render, forecast, format, i18n, profile, tabs, dom)
 samples/           delhi_air.json (recorded data), mock_llm_output.json, sample_plan.json
@@ -127,7 +130,7 @@ To regenerate the example plan, run `python -m scripts.make_sample_plan [--live]
 
 ```bash
 ruff check . && ruff format --check .
-pytest --cov          # 198 tests, 100 % line + branch coverage (gate: 95 %)
+pytest --cov          # 208 tests, 100 % line + branch coverage (gate: 95 %)
 npm test              # 25 frontend unit tests (Node built-in runner, no dependencies)
 ```
 
@@ -187,6 +190,7 @@ The tests never touch the network or need a key. They use fixture air data, `htt
 - Each plan makes one LLM call, using a pooled `AsyncGroq` client. Output size is capped: list lengths in the schema, plus a token budget.
 - Fixtures, the sample plan and settings are parsed once and cached. Rate-limiter memory is bounded.
 - Responses are gzip-compressed. The frontend has no build step, and the fonts total about 66 KB.
+- `Cache-Control` by path (`cache_control_for` in `middleware.py`): fonts are cached for a year (`immutable`); pages, styles and scripts use `no-cache`, so browsers keep them but revalidate with the ETag (a cheap 304) and a redeploy is never half-cached; API responses are `no-store` because plans contain household details.
 
 ## Accessibility
 
@@ -197,6 +201,7 @@ The tests never touch the network or need a key. They use fixture air data, `htt
   - `aria-busy` while a plan is being built.
   - Focus moves to the results heading.
 - **Chart:** has `title` and `desc`, plus an equivalent data table.
+- **Language marking:** AI-written text (titles, reasons, summary) carries `lang` set to the plan's language, so screen readers switch voice correctly even when the plan is in Hindi and the interface is in English, or the reverse.
 - **Colour:** it is never the only signal; every band, risk and window has a text label. Contrast is audited to WCAG AA in light, dark and hero themes, with the ratios recorded in `styles.css`.
 - **Preferences and sizing:** support for `prefers-reduced-motion`, `forced-colors` and print. Touch targets are at least 44 px, and the layout is responsive down to 360 px.
 
@@ -212,12 +217,12 @@ The tests never touch the network or need a key. They use fixture air data, `htt
 
 | Criterion | Evidence |
 |---|---|
-| **Code quality** | Single-purpose modules; thin routes plus `pipeline.py`; an app factory; typed Pydantic contracts in `schemas.py`; every constant named and sourced; docstrings and JSDoc throughout; ruff with complexity ≤ 10; no dead code |
-| **Problem statement alignment** | Each phrase of the challenge mapped to a feature in the table above; smog *and* six other pollution situations; per-household risk; server-computed impact for every recommendation; English and Hindi |
+| **Code quality** | Single-purpose modules (action rules split by plan section, each under 150 lines); thin routes plus `pipeline.py`; an app factory; typed Pydantic contracts in `schemas.py`; every constant named and sourced; docstrings and JSDoc throughout; ruff with complexity ≤ 10; no dead code |
+| **Problem statement alignment** | Each phrase of the challenge mapped to a feature in the table above, including a Community section for "families and communities"; smog *and* six other pollution situations; per-household risk; server-computed impact for every recommendation; English and Hindi |
 | **Security** | `middleware.py` (CSP and headers, size guard), `rate_limit.py`, `schemas.py` (`extra="forbid"`, ranges), `ai/prompts.py` (injection rules), `ai/grounding.py`, `textContent`-only rendering, secrets kept in env |
-| **Efficiency** | `data/cache.py`, parallel fetches in `data/air_quality.py`, shared clients, one LLM call per plan, gzip, cached fixtures, no frontend build |
-| **Testing** | 198 pytest tests at 100 % line and branch coverage (gate 95 %); 25 Node tests; no network or key needed; CI on every push |
-| **Accessibility** | `index.html` landmarks and labels, ARIA tabs (`tabs.js`), live regions, chart table alternative, audited contrast, reduced-motion, forced-colours and print styles, Hindi UI |
+| **Efficiency** | `data/cache.py`, parallel fetches in `data/air_quality.py`, shared clients, one LLM call per plan, gzip, `Cache-Control` by path, cached fixtures, no frontend build |
+| **Testing** | 208 pytest tests at 100 % line and branch coverage (gate 95 %); 25 Node tests; no network or key needed; CI on every push |
+| **Accessibility** | `index.html` landmarks and labels, ARIA tabs (`tabs.js`), live regions, `lang` on AI text, chart table alternative, audited contrast, reduced-motion, forced-colours and print styles, Hindi UI |
 
 ## Future work
 

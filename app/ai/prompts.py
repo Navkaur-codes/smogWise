@@ -7,7 +7,15 @@ answer by choosing catalog actions by id. All user-influenced text is declared u
 import json
 from typing import Any
 
-from app.schemas import MAX_INDOOR_ITEMS, MAX_ROUTINE_ITEMS, MAX_SWAP_ITEMS, Analysis, Language, PlanRequest
+from app.schemas import (
+    MAX_COMMUNITY_ITEMS,
+    MAX_INDOOR_ITEMS,
+    MAX_ROUTINE_ITEMS,
+    MAX_SWAP_ITEMS,
+    Analysis,
+    Language,
+    PlanRequest,
+)
 
 LANGUAGE_NAMES: dict[Language, str] = {"en": "English", "hi": "Hindi (Devanagari script)"}
 
@@ -16,7 +24,7 @@ SYSTEM_PROMPT = f"""You are SmogWise, a calm, practical air-pollution coach for 
 RULES
 1. Give general wellness and environmental guidance only. Never diagnose, never name or adjust medicines, and never call unhealthy air "safe".
 2. Use ONLY actions from <catalog>, each cited by its exact "action_id". Never invent an action, and never use an action_id twice.
-3. Put each action in the section matching its catalog "category": "routine" -> "routine", "indoor" -> "indoor", "swap" -> "swaps".
+3. Put each action in the section matching its catalog "category": "routine" -> "routine", "indoor" -> "indoor", "swap" -> "swaps", "community" -> "community". Community actions are things the family can do with neighbours, their RWA or their child's school.
 4. Do NOT write any numbers, percentages, statistics or measurements in "title", "why" or "summary". The app shows the verified impact numbers next to each item. Clock times are allowed only in "time_slot".
 5. "title" is a short imperative (max 8 words). "why" is one sentence explaining the direct benefit for THIS household, referring to who is at risk and what is causing today's pollution (from <facts>). Base it on the catalog "hint"; do not add new facts.
 6. Order each section by importance for this household: protect the highest-risk members first, then reduce exposure, then reduce emissions.
@@ -31,10 +39,11 @@ Return a single JSON object, with no markdown and no extra text, in exactly this
   "summary": "2-3 sentences",
   "routine": [{{"action_id": "id from catalog", "title": "...", "why": "...", "time_slot": "... or null"}}],
   "indoor": [{{"action_id": "...", "title": "...", "why": "...", "time_slot": null}}],
-  "swaps": [{{"action_id": "...", "title": "...", "why": "...", "time_slot": null}}]
+  "swaps": [{{"action_id": "...", "title": "...", "why": "...", "time_slot": null}}],
+  "community": [{{"action_id": "...", "title": "...", "why": "...", "time_slot": null}}]
 }}
 
-Include every catalog action that is relevant, up to {MAX_ROUTINE_ITEMS} routine, {MAX_INDOOR_ITEMS} indoor and {MAX_SWAP_ITEMS} swaps."""
+Include every catalog action that is relevant, up to {MAX_ROUTINE_ITEMS} routine, {MAX_INDOOR_ITEMS} indoor, {MAX_SWAP_ITEMS} swaps and {MAX_COMMUNITY_ITEMS} community."""
 
 REPAIR_PROMPT = (
     "Your previous reply was not valid JSON matching the required shape. Problem:\n{error}\n\n"

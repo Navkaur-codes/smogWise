@@ -19,7 +19,8 @@ function impactList(impacts, lang) {
   return list;
 }
 
-function renderItems(listId, items, lang) {
+/** AI-written text is in the plan's language, which can differ from the interface language. */
+function renderItems(listId, items, lang, textLang) {
   if (!items.length) {
     fill($(listId), [el("li", "empty", t(lang, "empty"))]);
     return;
@@ -28,8 +29,8 @@ function renderItems(listId, items, lang) {
     $(listId),
     items.map((item) => {
       const row = el("li", "item");
-      const body = el("div");
-      body.className = "item-body";
+      const body = el("div", "item-body");
+      body.lang = textLang;
       body.append(el("h4", "item-title", item.title), el("p", "item-why", item.why));
       if (item.time_slot) body.append(el("span", "item-slot", item.time_slot));
       row.append(body, impactList(item.impacts, lang));
@@ -75,6 +76,7 @@ function renderAqi(plan, lang) {
 
 function renderContext(plan, lang) {
   $("summary").textContent = plan.summary;
+  $("summary").lang = plan.language;
   fill(
     $("sources"),
     plan.situation.sources.map((source) => el("li", "chip", label(lang, "source", source))),
@@ -111,9 +113,14 @@ export function renderPlan(plan, lang) {
   renderAqi(plan, lang);
   renderContext(plan, lang);
   renderForecast(plan, lang);
-  renderItems("list-routine", plan.routine, lang);
-  renderItems("list-indoor", plan.indoor, lang);
-  renderItems("list-swaps", plan.swaps, lang);
+  for (const [listId, items] of [
+    ["list-routine", plan.routine],
+    ["list-indoor", plan.indoor],
+    ["list-swaps", plan.swaps],
+    ["list-community", plan.community ?? []],
+  ]) {
+    renderItems(listId, items, lang, plan.language);
+  }
   renderHighlights(plan, lang);
   showMessage($("mode-note"), modeNote(plan, lang));
   showMessage($("urgent-note"), plan.urgent_note);

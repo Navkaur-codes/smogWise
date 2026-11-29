@@ -17,6 +17,7 @@ from app.ai.prompts import build_messages, build_repair_message
 from app.config import MOCK_LLM_OUTPUT_PATH, Settings, get_settings
 from app.errors import LLMNotConfiguredError, LLMServiceError
 from app.schemas import (
+    MAX_COMMUNITY_ITEMS,
     MAX_INDOOR_ITEMS,
     MAX_ROUTINE_ITEMS,
     MAX_SWAP_ITEMS,
@@ -32,7 +33,7 @@ BUSY_MESSAGE = "The AI service is busy right now. Please try again shortly."
 UNAVAILABLE_MESSAGE = "The AI service is unavailable right now. Please try again later."
 BAD_RESPONSE_MESSAGE = "The AI response could not be processed. Please try again."
 NOT_CONFIGURED_MESSAGE = "Live AI mode is enabled but no API key is configured."
-SECTION_FOR = {"routine": "routine", "indoor": "indoor", "swap": "swaps"}
+SECTION_FOR = {"routine": "routine", "indoor": "indoor", "swap": "swaps", "community": "community"}
 
 
 class PlanGenerator(Protocol):
@@ -71,7 +72,7 @@ class MockPlanGenerator:
         """Every catalog action, in catalog order, with its hand-written title and reason."""
         texts = load_mock_texts()
         windows = {"shift_exercise": analysis.best_outdoor, "air_out_window": analysis.airing}
-        sections: dict[str, list[LLMItem]] = {"routine": [], "indoor": [], "swaps": []}
+        sections: dict[str, list[LLMItem]] = {"routine": [], "indoor": [], "swaps": [], "community": []}
         for action in analysis.catalog:
             text = texts["actions"][action.action_id]
             window = windows.get(action.action_id)
@@ -89,6 +90,7 @@ class MockPlanGenerator:
             routine=sections["routine"][:MAX_ROUTINE_ITEMS],
             indoor=sections["indoor"][:MAX_INDOOR_ITEMS],
             swaps=sections["swaps"][:MAX_SWAP_ITEMS],
+            community=sections["community"][:MAX_COMMUNITY_ITEMS],
         )
 
 

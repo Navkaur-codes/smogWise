@@ -52,6 +52,7 @@ async def build_plan(
         routine=sections["routine"],
         indoor=sections["indoor"],
         swaps=sections["swap"],
+        community=sections["community"],
         urgent_note=URGENT_NOTE if needs_urgent_note(analysis.aqi.category, request.profile.household) else None,
         is_demo=is_demo,
         is_mock=generator.is_mock,

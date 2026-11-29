@@ -60,7 +60,7 @@ export function formatImpact(impact, lang) {
 
 /** All plan items across sections. */
 export function allItems(plan) {
-  return [...(plan.routine ?? []), ...(plan.indoor ?? []), ...(plan.swaps ?? [])];
+  return [...(plan.routine ?? []), ...(plan.indoor ?? []), ...(plan.swaps ?? []), ...(plan.community ?? [])];
 }
 
 /** The best (largest) value for each priority metric, with the item that achieves it. */
