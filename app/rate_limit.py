@@ -4,6 +4,7 @@ Per process only: counts reset on restart and are not shared between instances, 
 enough for a single free-tier instance. Memory stays bounded by purging idle clients.
 """
 
+import ipaddress
 import threading
 import time
 from collections import defaultdict, deque
@@ -49,15 +50,23 @@ class RateLimiter:
             del self._hits[key]
 
 
-def _client_ip(request: Request) -> str:
+def client_ip(request: Request) -> str:
+    """The visitor's IP: from the trusted proxy header when configured and valid, else the TCP peer."""
+    header = request.app.state.client_ip_header
+    if header:
+        candidate = request.headers.get(header, "").strip()
+        try:
+            return str(ipaddress.ip_address(candidate))
+        except ValueError:
+            pass
     return request.client.host if request.client else "unknown"
 
 
 def limit_plans(request: Request) -> None:
     """FastAPI dependency: per-IP limit for plan generation (protects the AI quota)."""
-    request.app.state.plan_limiter.check(_client_ip(request))
+    request.app.state.plan_limiter.check(client_ip(request))
 
 
 def limit_geocode(request: Request) -> None:
     """FastAPI dependency: per-IP limit for city search."""
-    request.app.state.geocode_limiter.check(_client_ip(request))
+    request.app.state.geocode_limiter.check(client_ip(request))

@@ -199,3 +199,23 @@ def test_cache_headers_on_responses(client: TestClient) -> None:
     styles = client.get("/styles.css")
     assert styles.headers["cache-control"] == CACHE_REVALIDATE
     assert "etag" in styles.headers  # lets the browser revalidate cheaply
+
+
+def test_forged_forwarded_for_cannot_dodge_the_limit(settings: Settings) -> None:
+    strict = settings.model_copy(update={"geocode_rate_limit_requests": 2, "client_ip_header": "cf-connecting-ip"})
+    app = create_app(strict)
+    app.dependency_overrides[get_settings] = lambda: strict
+    app.dependency_overrides[get_geocoder] = lambda: FakeGeocoder()
+    real_ip = {"cf-connecting-ip": "203.0.113.7"}
+    with TestClient(app) as client:
+        for forged in ("1.1.1.1", "2.2.2.2"):
+            assert (
+                client.get(
+                    "/api/geocode", params={"q": "Pune"}, headers={**real_ip, "x-forwarded-for": forged}
+                ).status_code
+                == 200
+            )
+        blocked = client.get("/api/geocode", params={"q": "Pune"}, headers={**real_ip, "x-forwarded-for": "3.3.3.3"})
+        other_visitor = client.get("/api/geocode", params={"q": "Pune"}, headers={"cf-connecting-ip": "198.51.100.9"})
+    assert blocked.status_code == 429
+    assert other_visitor.status_code == 200

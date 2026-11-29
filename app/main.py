@@ -49,6 +49,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             yield
 
     app = FastAPI(title="SmogWise", version="1.0.0", docs_url=None, redoc_url=None, lifespan=lifespan)
+    app.state.client_ip_header = settings.client_ip_header.strip().lower()
     app.state.plan_limiter = RateLimiter(
         settings.plan_rate_limit_requests,
         settings.plan_rate_limit_window_s,

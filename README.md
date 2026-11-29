@@ -63,7 +63,7 @@ The design rule is **decisions and numbers come from code, words come from AI**:
 2. **GenAI layer** (Groq, `openai/gpt-oss-120b`, JSON mode) in `app/ai/`:
    - The model receives the engine's facts and the action catalog as tagged JSON.
    - It chooses, orders and personalises actions **by `action_id`**, and writes the summary in the chosen language.
-   - The prompt forbids it from writing numbers and treats all user-supplied text, including place names, as data rather than instructions.
+   - The prompt forbids it from inventing numbers (it may only repeat a figure that appears in the facts, such as the AQI) and treats all user-supplied text, including place names, as data rather than instructions.
 3. **Grounding** (`app/ai/grounding.py`):
    - Unknown or duplicate ids are dropped, and each item is moved to the section its catalog entry belongs to.
    - The server attaches the impact numbers. The model's output schema has **no number fields at all**, so it cannot invent a statistic.
@@ -122,15 +122,17 @@ cp .env.example .env              # defaults: LLM_MODE=mock, AQ_MODE=live
 uvicorn app.main:app --reload     # open http://localhost:8000
 ```
 
+**Shareable links.** `/#example` opens the Delhi example, `/#example/community` (or `routine`, `indoor`, `swaps`, `impact`) opens it on that tab, and `?lang=hi` opens the site in Hindi.
+
 **Mock mode vs. live AI.** `LLM_MODE=mock` (the default) uses pre-written text for each action, so you can develop without spending any quota. The air data and every number are still real. To use live AI, set `LLM_MODE=groq` and add `GROQ_API_KEY` from console.groq.com (free). `AQ_MODE=fixture` replays the recorded Delhi data, so it works fully offline.
 
-To regenerate the example plan, run `python -m scripts.make_sample_plan [--live] [--language hi]`.
+To regenerate the example plan, run `python -m scripts.make_sample_plan [--live] [--language hi]`. The committed example is a real Groq-written plan for a Delhi family, saved from the live service.
 
 ## Quality checks
 
 ```bash
 ruff check . && ruff format --check .
-pytest --cov          # 214 tests, 100 % line + branch coverage (gate: 95 %)
+pytest --cov          # 221 tests, 100 % line + branch coverage (gate: 95 %)
 npm test              # 27 frontend unit tests (Node built-in runner, no dependencies)
 ```
 
@@ -150,7 +152,7 @@ The tests never touch the network or need a key. They use fixture air data, `htt
 | GET | `/api/config` | Limits and option lists for the UI |
 | GET | `/api/geocode?q=` | City search (2–80 characters, rate-limited) |
 | POST | `/api/plan` | `{location, profile, language}` → plan (rate-limited) |
-| GET | `/api/plan/sample` | Recorded Delhi example; no AI or network calls |
+| GET | `/api/plan/sample` | Recorded Delhi example (a real plan saved from the live service); no AI or network calls |
 
 | Status | Meaning |
 |---|---|
@@ -166,7 +168,7 @@ The tests never touch the network or need a key. They use fixture air data, `htt
   - CSP: `default-src 'self'`, no inline script or style, `font-src 'self'`, `connect-src 'self' https://api.open-meteo.com`, `frame-ancestors 'none'`.
   - HSTS, nosniff, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, COOP and CORP.
   - Permissions-Policy allowing geolocation only for this site.
-- **Input validation:** Pydantic models with enums, ranges and `extra="forbid"`. Request bodies over 16 KB are rejected before they are read. Per-IP rate limits are 6 plans per 10 minutes and 30 searches per minute.
+- **Input validation:** Pydantic models with enums, ranges and `extra="forbid"`. Request bodies over 16 KB are rejected before they are read. Per-IP rate limits are 6 plans per 10 minutes and 30 searches per minute. The visitor IP comes from a header set by a trusted proxy that overwrites any client value (`CLIENT_IP_HEADER`, `cf-connecting-ip` on Render behind Cloudflare), never from `X-Forwarded-For`, which visitors can forge to dodge the limit (`client_ip` in `rate_limit.py`, with a test that forges it).
 - **Prompt-injection defence:**
   - User text is placed in tagged data blocks that the prompt declares to be data, not instructions.
   - The model can only reference catalog ids, and the server checks every one.
@@ -221,7 +223,7 @@ The tests never touch the network or need a key. They use fixture air data, `htt
 | **Problem statement alignment** | Each phrase of the challenge mapped to a feature in the table above, including a Community section for "families and communities"; smog *and* six other pollution situations; per-household risk; server-computed impact for every recommendation; English and Hindi |
 | **Security** | `middleware.py` (CSP and headers, size guard), `rate_limit.py`, `schemas.py` (`extra="forbid"`, ranges), `ai/prompts.py` (injection rules), `ai/grounding.py`, `textContent`-only rendering, secrets kept in env |
 | **Efficiency** | `data/cache.py`, parallel fetches in `data/air_quality.py`, shared clients, one LLM call per plan, gzip, `Cache-Control` by path, cached fixtures, no frontend build |
-| **Testing** | 214 pytest tests at 100 % line and branch coverage (gate 95 %); 27 Node tests; no network or key needed; CI on every push |
+| **Testing** | 221 pytest tests at 100 % line and branch coverage (gate 95 %); 27 Node tests; no network or key needed; CI on every push |
 | **Accessibility** | `index.html` landmarks and labels, ARIA tabs (`tabs.js`), live regions, `lang` on AI text, chart table alternative, audited contrast, reduced-motion, forced-colours and print styles, Hindi UI |
 
 ## Future work

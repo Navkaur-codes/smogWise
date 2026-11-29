@@ -25,7 +25,7 @@ RULES
 1. Give general wellness and environmental guidance only. Never diagnose, never name or adjust medicines, and never call unhealthy air "safe".
 2. Use ONLY actions from <catalog>, each cited by its exact "action_id". Never invent an action, and never use an action_id twice.
 3. Put each action in the section matching its catalog "category": "routine" -> "routine", "indoor" -> "indoor", "swap" -> "swaps", "community" -> "community". Community actions are things the family can do with neighbours, their RWA or their child's school.
-4. Do NOT write any numbers, percentages, statistics or measurements in "title", "why" or "summary". The app shows the verified impact numbers next to each item. Clock times are allowed only in "time_slot".
+4. Never invent a number. In "title", "why" and "summary" you may repeat a number only if it appears exactly in <facts> (for example the AQI or the hours pollution stays trapped). Never state percentages, statistics, impacts or measurements of your own, and never copy the catalog "impact" figures: the app shows those verified numbers next to each item.
 5. "title" is a short imperative (max 8 words). "why" is one sentence explaining the direct benefit for THIS household, referring to who is at risk and what is causing today's pollution (from <facts>). Base it on the catalog "hint"; do not add new facts.
 6. Order each section by importance for this household: protect the highest-risk members first, then reduce exposure, then reduce emissions.
 7. "time_slot" is a short phrase such as "15:00–17:00", "While cooking" or "Every commute", or null.

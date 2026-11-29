@@ -5,31 +5,30 @@
     "name": "New Delhi, Delhi, India"
   },
   "timezone": "Asia/Kolkata",
-  "generated_at": "2026-11-29T15:31:13.309465Z",
+  "generated_at": "2026-11-29T16:48:35.944046Z",
   "language": "en",
   "aqi": {
-    "naqi": 327,
+    "naqi": 326,
     "category": "very_poor",
     "dominant": "pm2_5",
     "sub_indices": {
-      "pm2_5": 327,
+      "pm2_5": 326,
       "pm10": 137,
-      "no2": 81,
-      "o3": 151,
-      "so2": 80,
-      "co": 65
+      "no2": 82,
+      "o3": 73,
+      "so2": 89,
+      "co": 93
     },
-    "us_aqi": 230
+    "us_aqi": 227
   },
   "situation": {
     "sources": [
       "winter_smog",
-      "ozone",
       "indoor"
     ],
     "inversion": true,
     "inversion_hours": 19,
-    "pm_ratio": 0.97
+    "pm_ratio": 0.99
   },
   "risks": [
     {
@@ -55,103 +54,63 @@
   ],
   "forecast": [
     {
-      "time": "2026-11-29T14:00:00",
-      "naqi": 272,
-      "category": "poor"
-    },
-    {
-      "time": "2026-11-29T15:00:00",
-      "naqi": 200,
-      "category": "moderate"
-    },
-    {
-      "time": "2026-11-29T16:00:00",
-      "naqi": 164,
-      "category": "moderate"
-    },
-    {
-      "time": "2026-11-29T17:00:00",
-      "naqi": 296,
-      "category": "poor"
-    },
-    {
-      "time": "2026-11-29T18:00:00",
-      "naqi": 326,
-      "category": "very_poor"
-    },
-    {
-      "time": "2026-11-29T19:00:00",
-      "naqi": 350,
-      "category": "very_poor"
-    },
-    {
-      "time": "2026-11-29T20:00:00",
-      "naqi": 368,
-      "category": "very_poor"
-    },
-    {
-      "time": "2026-11-29T21:00:00",
-      "naqi": 379,
-      "category": "very_poor"
-    },
-    {
       "time": "2026-11-29T22:00:00",
       "naqi": 386,
       "category": "very_poor"
     },
     {
       "time": "2026-11-29T23:00:00",
-      "naqi": 387,
+      "naqi": 383,
       "category": "very_poor"
     },
     {
       "time": "2026-11-30T00:00:00",
-      "naqi": 380,
+      "naqi": 374,
       "category": "very_poor"
     },
     {
       "time": "2026-11-30T01:00:00",
-      "naqi": 373,
+      "naqi": 367,
       "category": "very_poor"
     },
     {
       "time": "2026-11-30T02:00:00",
-      "naqi": 368,
+      "naqi": 364,
       "category": "very_poor"
     },
     {
       "time": "2026-11-30T03:00:00",
-      "naqi": 366,
+      "naqi": 364,
       "category": "very_poor"
     },
     {
       "time": "2026-11-30T04:00:00",
-      "naqi": 362,
+      "naqi": 361,
       "category": "very_poor"
     },
     {
       "time": "2026-11-30T05:00:00",
-      "naqi": 353,
+      "naqi": 349,
       "category": "very_poor"
     },
     {
       "time": "2026-11-30T06:00:00",
-      "naqi": 352,
+      "naqi": 345,
       "category": "very_poor"
     },
     {
       "time": "2026-11-30T07:00:00",
-      "naqi": 366,
+      "naqi": 353,
       "category": "very_poor"
     },
     {
       "time": "2026-11-30T08:00:00",
-      "naqi": 366,
+      "naqi": 353,
       "category": "very_poor"
     },
     {
       "time": "2026-11-30T09:00:00",
-      "naqi": 341,
+      "naqi": 336,
       "category": "very_poor"
     },
     {
@@ -161,37 +120,77 @@
     },
     {
       "time": "2026-11-30T11:00:00",
-      "naqi": 231,
+      "naqi": 229,
       "category": "poor"
     },
     {
       "time": "2026-11-30T12:00:00",
-      "naqi": 275,
+      "naqi": 272,
       "category": "poor"
     },
     {
       "time": "2026-11-30T13:00:00",
-      "naqi": 280,
+      "naqi": 282,
       "category": "poor"
+    },
+    {
+      "time": "2026-11-30T14:00:00",
+      "naqi": 257,
+      "category": "poor"
+    },
+    {
+      "time": "2026-11-30T15:00:00",
+      "naqi": 191,
+      "category": "moderate"
+    },
+    {
+      "time": "2026-11-30T16:00:00",
+      "naqi": 147,
+      "category": "moderate"
+    },
+    {
+      "time": "2026-11-30T17:00:00",
+      "naqi": 269,
+      "category": "poor"
+    },
+    {
+      "time": "2026-11-30T18:00:00",
+      "naqi": 319,
+      "category": "very_poor"
+    },
+    {
+      "time": "2026-11-30T19:00:00",
+      "naqi": 343,
+      "category": "very_poor"
+    },
+    {
+      "time": "2026-11-30T20:00:00",
+      "naqi": 363,
+      "category": "very_poor"
+    },
+    {
+      "time": "2026-11-30T21:00:00",
+      "naqi": 379,
+      "category": "very_poor"
     }
   ],
   "best_outdoor": {
-    "start": "2026-11-29T15:00:00",
-    "end": "2026-11-29T17:00:00",
-    "mean_naqi": 182
+    "start": "2026-11-30T15:00:00",
+    "end": "2026-11-30T17:00:00",
+    "mean_naqi": 169
   },
   "airing": {
-    "start": "2026-11-29T16:00:00",
-    "end": "2026-11-29T17:00:00",
-    "mean_naqi": 164
+    "start": "2026-11-30T16:00:00",
+    "end": "2026-11-30T17:00:00",
+    "mean_naqi": 147
   },
-  "summary": "Air in New Delhi, Delhi, India is very poor today, driven mainly by PM2.5. Keep your most sensitive family members indoors in a sealed, filtered room, and save outdoor time for the cleanest window shown below.",
+  "summary": "Today the air in New Delhi is very poor, driven by winter smog and indoor sources, and will stay trapped near the ground for many hours. The biggest risk is to the family member with respiratory issues, plus children and the elderly. The single most important step is to wear a certified N95 mask whenever you go outside.",
   "routine": [
     {
       "action_id": "n95_outdoors",
-      "title": "Wear an N95 whenever you step out",
-      "why": "A well-sealed N95 filters most of the fine smog particles that reach deep into the lungs.",
-      "time_slot": "Every time outdoors",
+      "title": "Wear N95 masks outdoors",
+      "why": "Protect the respiratory‑sensitive family member and children from fine smog particles when stepping out",
+      "time_slot": null,
       "category": "routine",
       "impacts": [
         {
@@ -202,7 +201,7 @@
         },
         {
           "metric": "pm25_ug_avoided",
-          "value": 184.0,
+          "value": 178.0,
           "unit": "µg/day",
           "label": "less PM2.5 inhaled"
         }
@@ -210,20 +209,20 @@
     },
     {
       "action_id": "shift_exercise",
-      "title": "Move your workout to the cleanest window",
-      "why": "Hard breathing during exercise pulls in far more pollution, so timing matters most here.",
+      "title": "Move exercise to clean window",
+      "why": "Shift the morning workout to the cleanest outdoor window to lower inhaled pollutants for everyone",
       "time_slot": "15:00–17:00",
       "category": "routine",
       "impacts": [
         {
           "metric": "pm25_inhaled",
-          "value": 65.0,
+          "value": 64.0,
           "unit": "%",
           "label": "less PM2.5 during exercise"
         },
         {
           "metric": "pm25_ug_avoided",
-          "value": 213.0,
+          "value": 192.0,
           "unit": "µg/day",
           "label": "less PM2.5 inhaled"
         }
@@ -231,9 +230,9 @@
     },
     {
       "action_id": "kids_indoor_play",
-      "title": "Keep children's play indoors",
-      "why": "Children breathe faster for their size and their lungs are still developing.",
-      "time_slot": "After school",
+      "title": "Keep kids playing indoors",
+      "why": "Children breathe faster, so indoor play reduces their exposure to high‑risk smog",
+      "time_slot": null,
       "category": "routine",
       "impacts": [
         {
@@ -244,7 +243,7 @@
         },
         {
           "metric": "pm25_ug_avoided",
-          "value": 92.0,
+          "value": 89.0,
           "unit": "µg/day",
           "label": "less PM2.5 inhaled"
         }
@@ -252,9 +251,9 @@
     },
     {
       "action_id": "car_recirculation",
-      "title": "Set the car air to recirculate",
-      "why": "Closed windows and recirculation block much of the exhaust from vehicles around you.",
-      "time_slot": "Every commute",
+      "title": "Set car to recirculate air",
+      "why": "Keeps traffic exhaust out of the car, protecting all passengers during travel",
+      "time_slot": null,
       "category": "routine",
       "impacts": [
         {
@@ -264,29 +263,14 @@
           "label": "less PM2.5 inside the car"
         }
       ]
-    },
-    {
-      "action_id": "ozone_morning",
-      "title": "Be active before mid-morning",
-      "why": "Ozone builds up in afternoon sunlight, so early mornings are easier on the lungs.",
-      "time_slot": "Before 10:00",
-      "category": "routine",
-      "impacts": [
-        {
-          "metric": "o3_exposure",
-          "value": 78.0,
-          "unit": "%",
-          "label": "less ozone than in the afternoon"
-        }
-      ]
     }
   ],
   "indoor": [
     {
       "action_id": "close_windows",
-      "title": "Keep doors and windows shut",
-      "why": "A sealed home keeps a large share of outdoor smog from drifting inside.",
-      "time_slot": "All day",
+      "title": "Keep windows and doors shut",
+      "why": "Stops polluted air from entering the home, shielding the vulnerable members",
+      "time_slot": null,
       "category": "indoor",
       "impacts": [
         {
@@ -305,45 +289,39 @@
     },
     {
       "action_id": "air_out_window",
-      "title": "Air out the home briefly",
-      "why": "A short airing in the cleanest hour clears stale air and cooking fumes without letting in the worst smog.",
+      "title": "Air out during clean hour",
+      "why": "Briefly open windows at the cleanest time to refresh indoor air without raising overall exposure",
       "time_slot": "16:00–17:00",
       "category": "indoor",
       "impacts": [
         {
           "metric": "window_naqi",
-          "value": 164.0,
+          "value": 147.0,
           "unit": "AQI",
           "label": "average AQI in that hour"
         }
       ]
     },
     {
-      "action_id": "get_purifier",
-      "title": "Set up a clean-air room",
-      "why": "A HEPA purifier, or a budget fan-and-filter, turns one room into a refuge from the smog.",
+      "action_id": "stop_indoor_smoke",
+      "title": "Avoid indoor smoke sources",
+      "why": "Eliminates additional fine smoke that would worsen indoor air for the whole family",
       "time_slot": null,
       "category": "indoor",
       "impacts": [
         {
-          "metric": "indoor_pm25",
-          "value": 90.0,
-          "unit": "%",
-          "label": "lower PM2.5 in that room"
-        },
-        {
-          "metric": "cigarettes_avoided",
-          "value": 2.4,
+          "metric": "cigarettes_outdoor",
+          "value": 7.2,
           "unit": "cig/day",
-          "label": "cigarette-equivalents avoided"
+          "label": "today's outdoor air equals"
         }
       ]
     },
     {
       "action_id": "kitchen_exhaust",
-      "title": "Vent the kitchen while cooking",
-      "why": "Cooking smoke adds to the smog indoors; an exhaust fan or chimney carries it out.",
-      "time_slot": "While cooking",
+      "title": "Use kitchen exhaust while cooking",
+      "why": "Reduces cooking smoke that adds to the already high outdoor smog levels",
+      "time_slot": null,
       "category": "indoor",
       "impacts": [
         {
@@ -353,28 +331,13 @@
           "label": "less cooking smoke in the kitchen"
         }
       ]
-    },
-    {
-      "action_id": "stop_indoor_smoke",
-      "title": "No smoke, incense or coils indoors",
-      "why": "Indoor smoke piles fine particles on top of the already polluted outdoor air.",
-      "time_slot": null,
-      "category": "indoor",
-      "impacts": [
-        {
-          "metric": "cigarettes_outdoor",
-          "value": 7.5,
-          "unit": "cig/day",
-          "label": "today's outdoor air equals"
-        }
-      ]
     }
   ],
   "swaps": [
     {
       "action_id": "clean_heating",
-      "title": "Replace the coal or wood heater",
-      "why": "Burning fuel indoors fills the room with smoke and can release carbon monoxide.",
+      "title": "Replace wood/coal heater",
+      "why": "Cuts indoor smoke, protecting the respiratory‑sensitive member and reducing fire risk",
       "time_slot": null,
       "category": "swap",
       "impacts": [
@@ -388,9 +351,9 @@
     },
     {
       "action_id": "public_transport",
-      "title": "Take the metro or bus",
-      "why": "Fewer private vehicles on the road means less exhaust for everyone in the neighbourhood.",
-      "time_slot": "Your commute",
+      "title": "Take public transport for commute",
+      "why": "Lowers personal exposure and reduces neighborhood exhaust for everyone",
+      "time_slot": null,
       "category": "swap",
       "impacts": [
         {
@@ -400,55 +363,19 @@
           "label": "emissions avoided"
         }
       ]
-    },
-    {
-      "action_id": "work_from_home_day",
-      "title": "Work from home one day a week",
-      "why": "Skipping a commute on the worst day cuts both your emissions and your exposure.",
-      "time_slot": "Worst forecast day",
-      "category": "swap",
-      "impacts": [
-        {
-          "metric": "co2_saved",
-          "value": 3.1,
-          "unit": "kg CO₂/week",
-          "label": "emissions avoided"
-        },
-        {
-          "metric": "commute_trips",
-          "value": 20.0,
-          "unit": "%",
-          "label": "fewer commute trips"
-        }
-      ]
-    },
-    {
-      "action_id": "carpool",
-      "title": "Carpool on your route",
-      "why": "Sharing the car halves the emissions of each trip.",
-      "time_slot": "Your commute",
-      "category": "swap",
-      "impacts": [
-        {
-          "metric": "co2_saved",
-          "value": 7.8,
-          "unit": "kg CO₂/week",
-          "label": "emissions avoided"
-        }
-      ]
     }
   ],
   "community": [
     {
       "action_id": "report_burning",
-      "title": "Report open burning in your area",
-      "why": "Garbage, leaf and crop burning feed winter smog; community reporting gets it stopped.",
+      "title": "Report open burning nearby",
+      "why": "Helps stop a major source of the smog that endangers the whole community",
       "time_slot": null,
       "category": "community",
       "impacts": [
         {
           "metric": "cigarettes_outdoor",
-          "value": 7.5,
+          "value": 7.2,
           "unit": "cig/day",
           "label": "today's outdoor air equals"
         }
@@ -456,9 +383,9 @@
     },
     {
       "action_id": "school_air_plan",
-      "title": "Ask the school for a poor-air routine",
-      "why": "Children spend hours at school; indoor assemblies and closed windows protect every child in the class.",
-      "time_slot": "Poor-air days",
+      "title": "Ask school to keep windows shut",
+      "why": "Keeps children safe from high outdoor pollution during school hours",
+      "time_slot": null,
       "category": "community",
       "impacts": [
         {
@@ -471,14 +398,14 @@
     },
     {
       "action_id": "check_on_neighbours",
-      "title": "Check on older neighbours",
-      "why": "Older and unwell people are hit hardest on the worst days and may not have help sealing a room.",
-      "time_slot": "Today",
+      "title": "Check on vulnerable neighbours",
+      "why": "Ensures they have masks and sealed rooms, protecting the most at‑risk in the area",
+      "time_slot": null,
       "category": "community",
       "impacts": [
         {
           "metric": "naqi_now",
-          "value": 327.0,
+          "value": 326.0,
           "unit": "AQI",
           "label": "today's air quality index"
         }
@@ -488,5 +415,5 @@
   "urgent_note": null,
   "disclaimer": "SmogWise gives general wellness and environmental guidance based on public air-quality forecasts. It is not medical advice. If anyone has trouble breathing, chest pain or a worsening condition, contact a doctor or emergency services.",
   "is_demo": true,
-  "is_mock": true
+  "is_mock": false
 }

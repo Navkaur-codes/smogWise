@@ -58,6 +58,10 @@ class Settings(BaseSettings):
     geocode_max_results: int = 5
 
     # Per-IP rate limits (sliding window).
+    # Header holding the real visitor IP, set by a proxy that overwrites any client-sent value
+    # (Render sits behind Cloudflare: "cf-connecting-ip"). Empty: use the TCP peer address.
+    # Never X-Forwarded-For: visitors can put anything in it.
+    client_ip_header: str = ""
     plan_rate_limit_requests: int = 6
     plan_rate_limit_window_s: int = 600
     geocode_rate_limit_requests: int = 30

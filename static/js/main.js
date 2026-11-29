@@ -5,6 +5,7 @@
 import { createPlan, fetchConfig, fetchSamplePlan, fetchWeather, searchPlaces } from "./api.js";
 import { $, el, fill, showMessage } from "./dom.js";
 import { label, pickLanguage, t } from "./i18n.js";
+import { parseLink } from "./links.js";
 import { buildPlanRequest, placeName } from "./profile.js";
 import { renderPlan } from "./render.js";
 import { selectTab, setupTabs } from "./tabs.js";
@@ -192,13 +193,21 @@ async function init() {
     });
   }
 
-  const preferred = savedLanguage() ?? (navigator.language?.startsWith("hi") ? "hi" : "en");
+  const link = parseLink(location.search, location.hash);
+  const preferred = link.lang ?? savedLanguage() ?? (navigator.language?.startsWith("hi") ? "hi" : "en");
   try {
     state.config = await fetchConfig();
   } catch (error) {
     showMessage($("form-error"), error.message);
   }
   applyLanguage(preferred);
+  if (link.example) await openExample(link.tab);
+}
+
+/** Open the Delhi example, optionally on a given tab (shareable "#example/<tab>" links). */
+async function openExample(tab) {
+  await showPlan(fetchSamplePlan);
+  if (tab && state.plan) selectTab($(`tab-${tab}`), false);
 }
 
 init();
