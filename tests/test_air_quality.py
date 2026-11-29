@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+from datetime import UTC, datetime
 from typing import Any
 
 import httpx
@@ -11,9 +12,11 @@ from app.config import AIR_FIXTURE_PATH, Settings
 from app.data.air_quality import (
     FixtureAirProvider,
     LiveAirProvider,
+    current_hour_index,
     load_fixture_snapshot,
     make_air_provider,
     parse_snapshot,
+    utc_now,
 )
 from app.data.cache import TTLCache
 from app.errors import UpstreamServiceError
@@ -21,6 +24,8 @@ from app.schemas import AirSnapshot, ClientWeather, Location
 
 RECORDED = json.loads(AIR_FIXTURE_PATH.read_text(encoding="utf-8"))
 DELHI = Location(latitude=28.61, longitude=77.21)
+# The fixture was recorded at 14:30 Delhi time; it keeps no UTC offset, so its local times read as UTC here.
+RECORDED_NOW = datetime(2026, 11, 29, 14, 30, tzinfo=UTC)
 
 
 def _air(times: list[str], **columns: list[Any]) -> dict[str, Any]:
@@ -66,7 +71,7 @@ def test_parse_rejects_unusable_payloads(air: dict[str, Any]) -> None:
 
 def _live(handler: Any, settings: Settings) -> LiveAirProvider:
     client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
-    return LiveAirProvider(client, settings, TTLCache(ttl_s=60, max_entries=8))
+    return LiveAirProvider(client, settings, TTLCache(ttl_s=60, max_entries=8), clock=lambda: RECORDED_NOW)
 
 
 def test_live_provider_fetches_both_services_once_then_caches(settings: Settings) -> None:
@@ -179,3 +184,40 @@ def test_failed_server_weather_is_not_cached(settings: Settings) -> None:
     asyncio.run(provider.fetch(DELHI))
     assert hosts.count("api.open-meteo.com") == 4  # each request retried once; nothing cached
     assert hosts.count("air-quality-api.open-meteo.com") == 1  # air data stays cached
+
+
+# --- choosing "now" from the clock -----------------------------------------------------------
+
+HOURS = {"utc_offset_seconds": 19_800, "hourly": {"time": ["2026-11-29T20:00", "2026-11-29T21:00", "2026-11-29T22:00"]}}
+
+
+@pytest.mark.parametrize(
+    ("now_utc", "expected"),
+    [
+        (datetime(2026, 11, 29, 16, 41, tzinfo=UTC), 2),  # 22:11 in Delhi -> the 22:00 hour
+        (datetime(2026, 11, 29, 15, 30, tzinfo=UTC), 1),  # exactly 21:00 local
+        (datetime(2026, 11, 29, 10, 0, tzinfo=UTC), 0),  # clock before the data starts
+        (datetime(2026, 11, 30, 10, 0, tzinfo=UTC), 2),  # data older than now: newest hour
+    ],
+)
+def test_current_hour_follows_the_local_clock(now_utc: datetime, expected: int) -> None:
+    assert current_hour_index(HOURS, now_utc) == expected
+
+
+def test_current_hour_rejects_malformed_times() -> None:
+    with pytest.raises(UpstreamServiceError):
+        current_hour_index({"hourly": {"time": ["soon"]}}, utc_now())
+
+
+def test_live_snapshot_starts_at_the_current_local_hour(settings: Settings) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        body = RECORDED["air"] if "air-quality" in request.url.host else RECORDED["weather"]
+        return httpx.Response(200, json=body)
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    an_hour_later = LiveAirProvider(
+        client, settings, TTLCache(60, 8), clock=lambda: datetime(2026, 11, 29, 15, 5, tzinfo=UTC)
+    )
+    snapshot = asyncio.run(an_hour_later.fetch(DELHI))
+    assert snapshot.current.time == datetime(2026, 11, 29, 15, 0)
+    assert len(snapshot.history) == RECORDED["past_hours"] + 1

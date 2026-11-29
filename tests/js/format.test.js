@@ -8,6 +8,7 @@ import {
   formatNumber,
   gaugeDash,
   impactHighlights,
+  isLaterDay,
   scalePercent,
   timeRange,
 } from "../../static/js/format.js";
@@ -87,4 +88,16 @@ test("gaugeDash fills the ring in proportion to the AQI", () => {
   assert.equal(gaugeDash(250, 10), "31.4 62.8");
   assert.equal(gaugeDash(0, 10), "0.0 62.8");
   assert.equal(gaugeDash(999), "502.7 502.7");
+});
+
+test("isLaterDay compares calendar days of local timestamps", () => {
+  assert.equal(isLaterDay("2026-11-30T15:00:00", "2026-11-29T22:00:00"), true);
+  assert.equal(isLaterDay("2026-11-29T23:00:00", "2026-11-29T22:00:00"), false);
+});
+
+test("forecastLayout marks midnight, but not when the strip starts at midnight", () => {
+  const evening = hourly([22, 23, 0, 1]).map((p, i) => (i >= 2 ? { ...p, time: p.time.replace("11-29", "11-30") } : p));
+  assert.equal(forecastLayout(evening, null, { width: 400, gap: 0 }).midnight, 200);
+  assert.equal(forecastLayout(hourly([0, 1]), null).midnight, null);
+  assert.equal(forecastLayout(hourly([14, 15]), null).midnight, null);
 });

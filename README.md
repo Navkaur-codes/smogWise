@@ -130,8 +130,8 @@ To regenerate the example plan, run `python -m scripts.make_sample_plan [--live]
 
 ```bash
 ruff check . && ruff format --check .
-pytest --cov          # 208 tests, 100 % line + branch coverage (gate: 95 %)
-npm test              # 25 frontend unit tests (Node built-in runner, no dependencies)
+pytest --cov          # 214 tests, 100 % line + branch coverage (gate: 95 %)
+npm test              # 27 frontend unit tests (Node built-in runner, no dependencies)
 ```
 
 The tests never touch the network or need a key. They use fixture air data, `httpx.MockTransport`, and a fake Groq client. CI runs every check on each push.
@@ -221,7 +221,7 @@ The tests never touch the network or need a key. They use fixture air data, `htt
 | **Problem statement alignment** | Each phrase of the challenge mapped to a feature in the table above, including a Community section for "families and communities"; smog *and* six other pollution situations; per-household risk; server-computed impact for every recommendation; English and Hindi |
 | **Security** | `middleware.py` (CSP and headers, size guard), `rate_limit.py`, `schemas.py` (`extra="forbid"`, ranges), `ai/prompts.py` (injection rules), `ai/grounding.py`, `textContent`-only rendering, secrets kept in env |
 | **Efficiency** | `data/cache.py`, parallel fetches in `data/air_quality.py`, shared clients, one LLM call per plan, gzip, `Cache-Control` by path, cached fixtures, no frontend build |
-| **Testing** | 208 pytest tests at 100 % line and branch coverage (gate 95 %); 25 Node tests; no network or key needed; CI on every push |
+| **Testing** | 214 pytest tests at 100 % line and branch coverage (gate 95 %); 27 Node tests; no network or key needed; CI on every push |
 | **Accessibility** | `index.html` landmarks and labels, ARIA tabs (`tabs.js`), live regions, `lang` on AI text, chart table alternative, audited contrast, reduced-motion, forced-colours and print styles, Hindi UI |
 
 ## Future work

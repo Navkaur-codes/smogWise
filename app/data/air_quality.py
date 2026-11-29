@@ -7,7 +7,8 @@ run concurrently, and results are cached per rounded location for the configured
 import asyncio
 import json
 import logging
-from datetime import datetime
+from collections.abc import Callable
+from datetime import UTC, datetime, timedelta
 from functools import lru_cache
 from typing import Any, Protocol
 
@@ -46,6 +47,27 @@ class AirProvider(Protocol):
 def _column(hourly: dict[str, Any], name: str, index: int) -> Any:
     values = hourly.get(name)
     return values[index] if isinstance(values, list) and index < len(values) else None
+
+
+def utc_now() -> datetime:
+    """The current time in UTC (a function so tests can pin the clock)."""
+    return datetime.now(UTC)
+
+
+def current_hour_index(air: dict[str, Any], now_utc: datetime) -> int:
+    """Index of the hour that contains `now` in the location's local time.
+
+    Open-Meteo times are local to the location (timezone=auto) and come with its UTC offset. Choosing
+    "now" from the clock, not from the response's position, keeps the chart correct when the data was
+    cached or computed shortly before the hour changed.
+    """
+    try:
+        local_now = (now_utc + timedelta(seconds=air.get("utc_offset_seconds", 0))).replace(tzinfo=None)
+        times = [datetime.fromisoformat(stamp) for stamp in air["hourly"]["time"]]
+    except (KeyError, TypeError, ValueError) as exc:
+        raise UpstreamServiceError(FAILURE_MESSAGE) from exc
+    started = [index for index, time in enumerate(times) if time <= local_now]
+    return started[-1] if started else 0
 
 
 def parse_snapshot(air: dict[str, Any], weather: dict[str, Any], past_hours: int) -> AirSnapshot:
@@ -88,10 +110,17 @@ class LiveAirProvider:
     never cached; trusted server weather is preferred whenever it is available.
     """
 
-    def __init__(self, client: httpx.AsyncClient, settings: Settings, cache: TTLCache[dict[str, Any]]) -> None:
+    def __init__(
+        self,
+        client: httpx.AsyncClient,
+        settings: Settings,
+        cache: TTLCache[dict[str, Any]],
+        clock: Callable[[], datetime] = utc_now,
+    ) -> None:
         self._client = client
         self._settings = settings
         self._cache = cache
+        self._clock = clock
 
     async def fetch(self, location: Location, client_weather: ClientWeather | None = None) -> AirSnapshot:
         """Air data plus the best available weather: cached or fetched by the server, else the browser's."""
@@ -112,7 +141,7 @@ class LiveAirProvider:
             logger.info("using browser-supplied weather for this request")
         else:
             air, weather = await asyncio.gather(air_call, self._server_weather(key, params))
-        return parse_snapshot(air, weather, self._settings.history_hours)
+        return parse_snapshot(air, weather, current_hour_index(air, self._clock()))
 
     async def _server_weather(self, key: str, params: dict[str, str | int | float]) -> dict[str, Any]:
         """Server-fetched weather, or {} when unavailable: it only refines inversion detection."""

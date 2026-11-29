@@ -30,6 +30,11 @@ export function timeRange(window) {
   return window ? `${clock(window.start)}–${clock(window.end)}` : null;
 }
 
+/** True when `iso` falls on a later calendar day than `firstIso` (both local ISO timestamps). */
+export function isLaterDay(iso, firstIso) {
+  return String(iso).slice(0, 10) > String(firstIso).slice(0, 10);
+}
+
 /** Position of an AQI value on the 0–500 scale, as a percentage clamped to [0, 100]. */
 export function scalePercent(naqi) {
   return Math.min(100, Math.max(0, (Number(naqi) / NAQI_MAX) * 100));
@@ -98,6 +103,8 @@ export function forecastLayout(points, window, { width = 720, height = 160, gap 
       hour: clock(point.time),
     };
   });
+  const midnightIndex = points.findIndex((point, index) => index > 0 && clock(point.time) === "00:00");
+  const midnight = midnightIndex > 0 ? midnightIndex * slot : null;
   let best = null;
   if (window) {
     const start = points.findIndex((p) => p.time === window.start);
@@ -107,7 +114,7 @@ export function forecastLayout(points, window, { width = 720, height = 160, gap 
       best = { x: start * slot, width: (last - start) * slot };
     }
   }
-  return { bars, best, plotHeight, slot };
+  return { bars, best, midnight, plotHeight, slot };
 }
 
 /** Text for the AQI card's meta line inputs. */

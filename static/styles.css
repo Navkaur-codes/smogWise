@@ -1120,6 +1120,15 @@ select:focus-visible {
   fill: var(--accent);
   opacity: 0.12;
 }
+.midnight-line {
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+.midnight-label {
+  fill: var(--muted);
+  font: 600 11px var(--font-body);
+}
 .axis-label {
   fill: var(--muted);
   font: 400 11px var(--font-body);

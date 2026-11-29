@@ -12,7 +12,7 @@ const LABEL_EVERY = 3;
 
 /** Draw the chart and table for `plan.forecast`, highlighting the best outdoor window. */
 export function renderForecast(plan, lang) {
-  const { bars, best, plotHeight } = forecastLayout(plan.forecast, plan.best_outdoor, { width: WIDTH, height: HEIGHT });
+  const { bars, best, midnight, plotHeight } = forecastLayout(plan.forecast, plan.best_outdoor, { width: WIDTH, height: HEIGHT });
   const chart = svg("svg", {
     viewBox: `0 0 ${WIDTH} ${HEIGHT}`,
     role: "img",
@@ -24,6 +24,10 @@ export function renderForecast(plan, lang) {
   if (best) {
     chart.append(svg("rect", { class: "best-band", x: best.x, y: 0, width: best.width, height: plotHeight, rx: 6 }));
     chart.append(svg("text", { class: "best-label", x: best.x + 6, y: 14 }, t(lang, "bestShort")));
+  }
+  if (midnight !== null) {
+    chart.append(svg("line", { class: "midnight-line", x1: midnight, y1: 0, x2: midnight, y2: plotHeight }));
+    chart.append(svg("text", { class: "midnight-label", x: midnight + 4, y: 14 }, t(lang, "tomorrow")));
   }
   bars.forEach((bar, index) => {
     chart.append(

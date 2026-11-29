@@ -4,7 +4,15 @@
 
 import { $, el, fill, showMessage } from "./dom.js";
 import { renderForecast } from "./forecast.js";
-import { formatImpact, gaugeDash, impactHighlights, pollutantName, scalePercent, timeRange } from "./format.js";
+import {
+  formatImpact,
+  gaugeDash,
+  impactHighlights,
+  isLaterDay,
+  pollutantName,
+  scalePercent,
+  timeRange,
+} from "./format.js";
 import { label, t } from "./i18n.js";
 
 function impactList(impacts, lang) {
@@ -94,12 +102,19 @@ function renderContext(plan, lang) {
       return chip;
     }),
   );
-  const outdoor = timeRange(plan.best_outdoor);
-  const airing = timeRange(plan.airing);
+  const outdoor = dayRange(plan, plan.best_outdoor, lang);
+  const airing = dayRange(plan, plan.airing, lang);
   fill($("windows"), [
     el("li", "window", outdoor ? t(lang, "bestOutdoor", { range: outdoor }) : t(lang, "noOutdoor")),
     el("li", "window", airing ? t(lang, "airing", { range: airing }) : t(lang, "noAiring")),
   ]);
+}
+
+/** "15:00–17:00", prefixed with "Tomorrow" when the window falls after midnight. */
+function dayRange(plan, window, lang) {
+  const range = timeRange(window);
+  if (!range || !plan.forecast.length) return range;
+  return isLaterDay(window.start, plan.forecast[0].time) ? `${t(lang, "tomorrow")} ${range}` : range;
 }
 
 function modeNote(plan, lang) {
