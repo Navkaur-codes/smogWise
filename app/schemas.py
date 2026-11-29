@@ -8,7 +8,7 @@ is computed by the rules engine, so the model can never invent a statistic.
 """
 
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -31,6 +31,12 @@ MAX_ROOM_M2 = 100.0
 MAX_ROUTINE_ITEMS = 8
 MAX_INDOOR_ITEMS = 6
 MAX_SWAP_ITEMS = 5
+# Browser-supplied weather: 23 past + 48 forecast hours fit easily; anything larger is rejected.
+MAX_WEATHER_HOURS = 96
+MAX_WIND_KMH = 300.0
+MAX_BOUNDARY_LAYER_M = 10_000.0
+MIN_TEMPERATURE_C = -90.0
+MAX_TEMPERATURE_C = 70.0
 
 Language = Literal["en", "hi"]
 CommuteMode = Literal[
@@ -116,12 +122,39 @@ class Profile(StrictModel):
     has_n95: bool = False
 
 
+WindKmh = Annotated[float, Field(ge=0, le=MAX_WIND_KMH)]
+BoundaryLayerM = Annotated[float, Field(ge=0, le=MAX_BOUNDARY_LAYER_M)]
+TemperatureC = Annotated[float, Field(ge=MIN_TEMPERATURE_C, le=MAX_TEMPERATURE_C)]
+HourStamp = Annotated[str, Field(pattern=r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$")]
+
+
+class ClientWeather(StrictModel):
+    """Hourly weather the visitor's browser fetched from Open-Meteo (same shape as its `hourly` block).
+
+    It is untrusted: every value is range-checked, the columns must line up, and the server uses it
+    only for this request (never cached), matching hours to the air data by timestamp.
+    """
+
+    time: list[HourStamp] = Field(max_length=MAX_WEATHER_HOURS)
+    wind_speed_10m: list[WindKmh | None] = Field(max_length=MAX_WEATHER_HOURS)
+    boundary_layer_height: list[BoundaryLayerM | None] = Field(max_length=MAX_WEATHER_HOURS)
+    temperature_2m: list[TemperatureC | None] = Field(max_length=MAX_WEATHER_HOURS)
+
+    @model_validator(mode="after")
+    def _columns_line_up(self) -> "ClientWeather":
+        lengths = {len(self.wind_speed_10m), len(self.boundary_layer_height), len(self.temperature_2m)}
+        if lengths != {len(self.time)}:
+            raise ValueError("weather columns must have one value per hour")
+        return self
+
+
 class PlanRequest(StrictModel):
     """Body of POST /api/plan."""
 
     location: Location
     profile: Profile = Field(default_factory=Profile)
     language: Language = "en"
+    weather: ClientWeather | None = None
 
 
 class GeocodeResult(BaseModel):

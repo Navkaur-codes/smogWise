@@ -22,7 +22,7 @@ async def build_plan(
 ) -> PlanResponse:
     """Build a grounded, personalised plan. Logs metadata only, never the profile."""
     started = time.perf_counter()
-    snapshot = await air.fetch(request.location)
+    snapshot = await air.fetch(request.location, request.weather)
     analysis = analyse(snapshot, request.profile)
     llm_plan = await generator.generate(analysis, request)
     sections = ground_plan(llm_plan, analysis.catalog)

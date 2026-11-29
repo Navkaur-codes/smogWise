@@ -17,7 +17,7 @@ from app.data.air_quality import (
 )
 from app.data.cache import TTLCache
 from app.errors import UpstreamServiceError
-from app.schemas import AirSnapshot, Location
+from app.schemas import AirSnapshot, ClientWeather, Location
 
 RECORDED = json.loads(AIR_FIXTURE_PATH.read_text(encoding="utf-8"))
 DELHI = Location(latitude=28.61, longitude=77.21)
@@ -81,7 +81,7 @@ def test_live_provider_fetches_both_services_once_then_caches(settings: Settings
     first = asyncio.run(provider.fetch(DELHI))
     second = asyncio.run(provider.fetch(DELHI))
     assert isinstance(first, AirSnapshot)
-    assert first is second
+    assert first == second  # served from the cache: no extra network calls (checked below)
     assert len(calls) == 2
     params = calls[0].url.params
     assert params["past_hours"] == str(settings.history_hours)
@@ -127,3 +127,55 @@ def test_make_air_provider_follows_mode(settings: Settings) -> None:
     assert isinstance(make_air_provider(settings, client), FixtureAirProvider)
     live = settings.model_copy(update={"aq_mode": "live"})
     assert isinstance(make_air_provider(live, client), LiveAirProvider)
+
+
+# --- browser-supplied weather ----------------------------------------------------------------
+
+CLIENT_WEATHER = ClientWeather(
+    time=RECORDED["weather"]["hourly"]["time"],
+    wind_speed_10m=[1.0] * len(RECORDED["weather"]["hourly"]["time"]),
+    boundary_layer_height=[42.0] * len(RECORDED["weather"]["hourly"]["time"]),
+    temperature_2m=[15.0] * len(RECORDED["weather"]["hourly"]["time"]),
+)
+
+
+def _counting(settings: Settings, weather_status: int = 200) -> tuple[LiveAirProvider, list[str]]:
+    hosts: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        hosts.append(request.url.host)
+        if "air-quality" in request.url.host:
+            return httpx.Response(200, json=RECORDED["air"])
+        return httpx.Response(weather_status, json=RECORDED["weather"])
+
+    return _live(handler, settings), hosts
+
+
+def test_browser_weather_skips_the_server_weather_call(settings: Settings) -> None:
+    provider, hosts = _counting(settings)
+    snapshot = asyncio.run(provider.fetch(DELHI, CLIENT_WEATHER))
+    assert hosts == ["air-quality-api.open-meteo.com"]
+    assert snapshot.current.boundary_layer_m == 42.0
+
+
+def test_browser_weather_is_never_cached_for_other_visitors(settings: Settings) -> None:
+    provider, hosts = _counting(settings)
+    asyncio.run(provider.fetch(DELHI, CLIENT_WEATHER))
+    snapshot = asyncio.run(provider.fetch(DELHI))  # next visitor sends no weather
+    assert hosts.count("api.open-meteo.com") == 1  # the server fetched its own weather
+    assert snapshot.current.boundary_layer_m != 42.0
+
+
+def test_trusted_server_weather_wins_over_browser_weather(settings: Settings) -> None:
+    provider, _ = _counting(settings)
+    asyncio.run(provider.fetch(DELHI))  # caches server weather
+    snapshot = asyncio.run(provider.fetch(DELHI, CLIENT_WEATHER))
+    assert snapshot.current.boundary_layer_m != 42.0
+
+
+def test_failed_server_weather_is_not_cached(settings: Settings) -> None:
+    provider, hosts = _counting(settings, weather_status=429)
+    asyncio.run(provider.fetch(DELHI))
+    asyncio.run(provider.fetch(DELHI))
+    assert hosts.count("api.open-meteo.com") == 4  # each request retried once; nothing cached
+    assert hosts.count("air-quality-api.open-meteo.com") == 1  # air data stays cached

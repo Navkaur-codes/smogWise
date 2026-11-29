@@ -127,8 +127,8 @@ To regenerate the example plan, run `python -m scripts.make_sample_plan [--live]
 
 ```bash
 ruff check . && ruff format --check .
-pytest --cov          # 175 tests, 100 % line + branch coverage (gate: 95 %)
-npm test              # 21 frontend unit tests (Node built-in runner, no dependencies)
+pytest --cov          # 198 tests, 100 % line + branch coverage (gate: 95 %)
+npm test              # 25 frontend unit tests (Node built-in runner, no dependencies)
 ```
 
 The tests never touch the network or need a key. They use fixture air data, `httpx.MockTransport`, and a fake Groq client. CI runs every check on each push.
@@ -160,24 +160,30 @@ The tests never touch the network or need a key. They use fixture air data, `htt
 ## Security & privacy
 
 - **Strict security headers:**
-  - CSP: `default-src 'self'`, no inline script or style, `font-src 'self'`, `connect-src 'self'`, `frame-ancestors 'none'`.
+  - CSP: `default-src 'self'`, no inline script or style, `font-src 'self'`, `connect-src 'self' https://api.open-meteo.com`, `frame-ancestors 'none'`.
   - HSTS, nosniff, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, COOP and CORP.
   - Permissions-Policy allowing geolocation only for this site.
-- **Input validation:** Pydantic models with enums, ranges and `extra="forbid"`. Request bodies over 8 KB are rejected before they are read. Per-IP rate limits are 6 plans per 10 minutes and 30 searches per minute.
+- **Input validation:** Pydantic models with enums, ranges and `extra="forbid"`. Request bodies over 16 KB are rejected before they are read. Per-IP rate limits are 6 plans per 10 minutes and 30 searches per minute.
 - **Prompt-injection defence:**
   - User text is placed in tagged data blocks that the prompt declares to be data, not instructions.
   - The model can only reference catalog ids, and the server checks every one.
+- **Browser-supplied weather:** Render's free plan shares outgoing IPs, and Open-Meteo's free weather API can hit its daily limit for that IP. So the visitor's browser fetches hourly wind and mixing height itself, on its own quota, and sends it with the plan request. The server treats it as untrusted:
+  - every value is range-checked, the columns must line up, and at most 96 hours are accepted (`ClientWeather` in `schemas.py`)
+  - it is used only for that request and **never cached**, so one visitor cannot change another's plan
+  - trusted server-fetched weather is preferred whenever it is available
+  - if the browser can't fetch it, the server tries itself; if that fails too, the plan is built without the inversion check
 - **Safe errors:** API docs pages are disabled. Every error message is user-safe, and a catch-all returns a generic 500.
 - **XSS:** the frontend renders all model text with `textContent`, never `innerHTML`.
 - **Privacy:**
-  - Coordinates are rounded to 2 decimals (about 1 km).
+  - Coordinates are rounded to 2 decimals (about 1 km), both on the server and in the browser's own weather request to Open-Meteo. No other data is sent there.
   - Nothing is stored, and logs contain metadata only (category, counts, latency), never profiles.
   - The language choice is the only thing kept in `localStorage`.
 - **Supply chain:** exactly pinned dependencies, ruff's bandit rules (`S`), and least-privilege CI (`contents: read`).
 
 ## Efficiency
 
-- Air and weather are fetched in parallel through one shared `httpx.AsyncClient`, with a bounded 15-minute TTL cache per rounded location. Geocoding is cached for 24 hours.
+- Air and weather are fetched in parallel through one shared `httpx.AsyncClient`, with a bounded 15-minute TTL cache per rounded location (only the server's own responses are cached). Geocoding is cached for 24 hours.
+- Transient upstream failures (429, 5xx, timeouts) get one retry after 1 second, and the cause is logged as metadata.
 - Each plan makes one LLM call, using a pooled `AsyncGroq` client. Output size is capped: list lengths in the schema, plus a token budget.
 - Fixtures, the sample plan and settings are parsed once and cached. Rate-limiter memory is bounded.
 - Responses are gzip-compressed. The frontend has no build step, and the fonts total about 66 KB.
@@ -210,7 +216,7 @@ The tests never touch the network or need a key. They use fixture air data, `htt
 | **Problem statement alignment** | Each phrase of the challenge mapped to a feature in the table above; smog *and* six other pollution situations; per-household risk; server-computed impact for every recommendation; English and Hindi |
 | **Security** | `middleware.py` (CSP and headers, size guard), `rate_limit.py`, `schemas.py` (`extra="forbid"`, ranges), `ai/prompts.py` (injection rules), `ai/grounding.py`, `textContent`-only rendering, secrets kept in env |
 | **Efficiency** | `data/cache.py`, parallel fetches in `data/air_quality.py`, shared clients, one LLM call per plan, gzip, cached fixtures, no frontend build |
-| **Testing** | 175 pytest tests at 100 % line and branch coverage (gate 95 %); 21 Node tests; no network or key needed; CI on every push |
+| **Testing** | 198 pytest tests at 100 % line and branch coverage (gate 95 %); 25 Node tests; no network or key needed; CI on every push |
 | **Accessibility** | `index.html` landmarks and labels, ARIA tabs (`tabs.js`), live regions, chart table alternative, audited contrast, reduced-motion, forced-colours and print styles, Hindi UI |
 
 ## Future work

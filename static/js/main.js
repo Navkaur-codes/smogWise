@@ -2,7 +2,7 @@
  * Page controller: language, place search, geolocation, form submission and results.
  */
 
-import { createPlan, fetchConfig, fetchSamplePlan, searchPlaces } from "./api.js";
+import { createPlan, fetchConfig, fetchSamplePlan, fetchWeather, searchPlaces } from "./api.js";
 import { $, el, fill, showMessage } from "./dom.js";
 import { label, pickLanguage, t } from "./i18n.js";
 import { buildPlanRequest, placeName } from "./profile.js";
@@ -165,7 +165,7 @@ function onPlan(event) {
     return;
   }
   const body = buildPlanRequest(formValues(event.currentTarget), state.location, state.lang);
-  showPlan(() => createPlan(body));
+  showPlan(async () => createPlan({ ...body, weather: await fetchWeather(state.location) }));
 }
 
 /** +/− buttons beside household counts (pointer convenience; the inputs themselves are keyboard-operable). */

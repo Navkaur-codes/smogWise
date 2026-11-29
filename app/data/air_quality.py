@@ -17,7 +17,7 @@ from app.config import AIR_FIXTURE_PATH, OPEN_METEO_AIR_URL, OPEN_METEO_WEATHER_
 from app.data.cache import TTLCache
 from app.data.http import fetch_json
 from app.errors import UpstreamServiceError
-from app.schemas import AirSnapshot, HourPoint, Location, PollutantReadings
+from app.schemas import AirSnapshot, ClientWeather, HourPoint, Location, PollutantReadings
 
 # Our pollutant names -> Open-Meteo hourly variable names.
 AIR_VARIABLES = {
@@ -38,7 +38,7 @@ logger = logging.getLogger(__name__)
 class AirProvider(Protocol):
     """Anything that can return an AirSnapshot for a location."""
 
-    async def fetch(self, location: Location) -> AirSnapshot:
+    async def fetch(self, location: Location, client_weather: ClientWeather | None = None) -> AirSnapshot:
         """Return current conditions and the hourly forecast."""
         ...
 
@@ -82,19 +82,20 @@ def parse_snapshot(air: dict[str, Any], weather: dict[str, Any], past_hours: int
 
 
 class LiveAirProvider:
-    """Fetches from Open-Meteo, with a bounded TTL cache keyed by rounded coordinates."""
+    """Fetches from Open-Meteo. Only the server's own responses are cached (bounded TTL, rounded location).
 
-    def __init__(self, client: httpx.AsyncClient, settings: Settings, cache: TTLCache[AirSnapshot]) -> None:
+    Weather supplied by the visitor's browser is untrusted, so it is used for that request only and
+    never cached; trusted server weather is preferred whenever it is available.
+    """
+
+    def __init__(self, client: httpx.AsyncClient, settings: Settings, cache: TTLCache[dict[str, Any]]) -> None:
         self._client = client
         self._settings = settings
         self._cache = cache
 
-    async def fetch(self, location: Location) -> AirSnapshot:
-        """Return the cached snapshot or fetch air and weather concurrently."""
+    async def fetch(self, location: Location, client_weather: ClientWeather | None = None) -> AirSnapshot:
+        """Air data plus the best available weather: cached or fetched by the server, else the browser's."""
         key = f"{location.latitude:.2f},{location.longitude:.2f}"
-        cached = self._cache.get(key)
-        if cached is not None:
-            return cached
         params: dict[str, str | int | float] = {
             "latitude": location.latitude,
             "longitude": location.longitude,
@@ -102,24 +103,31 @@ class LiveAirProvider:
             "forecast_hours": self._settings.forecast_hours,
             "past_hours": self._settings.history_hours,
         }
-        air, weather = await asyncio.gather(
-            self._get(OPEN_METEO_AIR_URL, {**params, "hourly": AIR_HOURLY}),
-            self._get(OPEN_METEO_WEATHER_URL, {**params, "hourly": WEATHER_HOURLY}),
-            return_exceptions=True,
-        )
-        if isinstance(air, BaseException):
-            raise air
-        if isinstance(weather, BaseException):
-            # Weather only refines inversion detection; a plan from air data alone is still useful.
-            logger.warning("weather unavailable; continuing without wind and mixing-height data")
-            weather = {}
-        snapshot = parse_snapshot(air, weather, self._settings.history_hours)
-        self._cache.set(key, snapshot)
-        return snapshot
+        air_call = self._cached(f"air:{key}", OPEN_METEO_AIR_URL, {**params, "hourly": AIR_HOURLY})
+        trusted_weather = self._cache.get(f"weather:{key}")
+        if trusted_weather is not None:
+            air, weather = await air_call, trusted_weather
+        elif client_weather is not None:
+            air, weather = await air_call, {"hourly": client_weather.model_dump()}
+            logger.info("using browser-supplied weather for this request")
+        else:
+            air, weather = await asyncio.gather(air_call, self._server_weather(key, params))
+        return parse_snapshot(air, weather, self._settings.history_hours)
 
-    async def _get(self, url: str, params: dict[str, str | int | float]) -> dict[str, Any]:
+    async def _server_weather(self, key: str, params: dict[str, str | int | float]) -> dict[str, Any]:
+        """Server-fetched weather, or {} when unavailable: it only refines inversion detection."""
+        try:
+            return await self._cached(f"weather:{key}", OPEN_METEO_WEATHER_URL, {**params, "hourly": WEATHER_HOURLY})
+        except UpstreamServiceError:
+            logger.warning("weather unavailable; continuing without wind and mixing-height data")
+            return {}
+
+    async def _cached(self, cache_key: str, url: str, params: dict[str, str | int | float]) -> dict[str, Any]:
+        cached = self._cache.get(cache_key)
+        if cached is not None:
+            return cached
         settings = self._settings
-        return await fetch_json(
+        payload = await fetch_json(
             self._client,
             url,
             params,
@@ -128,6 +136,8 @@ class LiveAirProvider:
             retries=settings.upstream_retries,
             retry_delay_s=settings.upstream_retry_delay_s,
         )
+        self._cache.set(cache_key, payload)
+        return payload
 
 
 @lru_cache(maxsize=1)
@@ -140,8 +150,8 @@ def load_fixture_snapshot() -> AirSnapshot:
 class FixtureAirProvider:
     """Serves the recorded Delhi data for any location: no network (tests, CI, offline demo)."""
 
-    async def fetch(self, location: Location) -> AirSnapshot:
-        """Return the recorded snapshot; `location` is accepted to match the AirProvider protocol."""
+    async def fetch(self, location: Location, client_weather: ClientWeather | None = None) -> AirSnapshot:
+        """Return the recorded snapshot; the arguments are accepted to match the AirProvider protocol."""
         return load_fixture_snapshot()
 
 
@@ -149,5 +159,5 @@ def make_air_provider(settings: Settings, client: httpx.AsyncClient) -> AirProvi
     """Choose the provider for the configured AQ_MODE."""
     if settings.aq_mode == "fixture":
         return FixtureAirProvider()
-    cache: TTLCache[AirSnapshot] = TTLCache(settings.air_cache_ttl_s, settings.cache_max_entries)
+    cache: TTLCache[dict[str, Any]] = TTLCache(settings.air_cache_ttl_s, settings.cache_max_entries)
     return LiveAirProvider(client, settings, cache)

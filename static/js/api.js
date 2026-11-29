@@ -43,5 +43,47 @@ export const createPlan = (body) =>
     body: JSON.stringify(body),
   });
 
+export const WEATHER_URL = "https://api.open-meteo.com/v1/forecast";
+export const WEATHER_TIMEOUT_MS = 8_000;
+const WEATHER_COLUMNS = ["wind_speed_10m", "boundary_layer_height", "temperature_2m"];
+
+/** Query string for the same weather window the server would request (23 past + 48 forecast hours). */
+export function weatherUrl(location) {
+  const params = new URLSearchParams({
+    latitude: location.latitude.toFixed(2),
+    longitude: location.longitude.toFixed(2),
+    hourly: WEATHER_COLUMNS.join(","),
+    timezone: "auto",
+    past_hours: "23",
+    forecast_hours: "48",
+  });
+  return `${WEATHER_URL}?${params}`;
+}
+
+/** Keep only the expected columns, and only if every column has one value per hour. */
+export function pickWeather(hourly) {
+  if (!hourly || !Array.isArray(hourly.time)) return null;
+  const picked = { time: hourly.time };
+  for (const column of WEATHER_COLUMNS) {
+    if (!Array.isArray(hourly[column]) || hourly[column].length !== hourly.time.length) return null;
+    picked[column] = hourly[column];
+  }
+  return picked;
+}
+
+/**
+ * Hourly wind and mixing height fetched by the visitor's own browser (its own Open-Meteo quota).
+ * Optional: any failure returns null and the server falls back to its own data.
+ */
+export async function fetchWeather(location) {
+  try {
+    const response = await fetch(weatherUrl(location), { signal: AbortSignal.timeout(WEATHER_TIMEOUT_MS) });
+    if (!response.ok) return null;
+    return pickWeather((await response.json()).hourly);
+  } catch {
+    return null;
+  }
+}
+
 /** The pre-built Delhi example plan (no AI or air-data calls). */
 export const fetchSamplePlan = () => requestJson("/api/plan/sample");

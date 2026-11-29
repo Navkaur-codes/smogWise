@@ -51,7 +51,8 @@ class Settings(BaseSettings):
     cache_max_entries: int = 512
 
     # Request limits.
-    max_body_bytes: int = 8_192
+    # Room for the optional browser-supplied weather (~4 KB for 71 hours).
+    max_body_bytes: int = 16_384
     geocode_min_chars: int = 2
     geocode_max_chars: int = 80
     geocode_max_results: int = 5
