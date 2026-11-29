@@ -1,0 +1,41 @@
+[project]
+name = "smogwise"
+version = "0.1.0"
+description = "GenAI assistant that turns live air-quality data into a grounded, personalised family plan for smog and urban pollution (PromptWars Challenge 6)."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+# pycodestyle, pyflakes, isort, bugbear, pyupgrade, simplify, naming, security (bandit),
+# return/print hygiene, and McCabe complexity.
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "N", "S", "RET", "T20", "C90"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]          # assert is how pytest works
+"scripts/**" = ["T201"]        # scripts report progress with print()
+"app/ai/prompts.py" = ["E501"] # prompt prose: wrapping lines would change the text sent to the model
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI's dependency-injection idiom uses calls in argument defaults.
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+filterwarnings = ["ignore:Using `httpx` with `starlette.testclient`"]
+
+[tool.coverage.run]
+source = ["app"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 95
