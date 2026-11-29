@@ -1,0 +1,28 @@
+{
+  "_note": "Hand-written texts used by MockPlanGenerator (LLM_MODE=mock). One entry per catalog action_id; no numbers, matching the live prompt's rules.",
+  "summary": "Air in {place} is {category} today, driven mainly by {dominant}. Keep your most sensitive family members indoors in a sealed, filtered room, and save outdoor time for the cleanest window shown below.",
+  "actions": {
+    "n95_outdoors": {"title": "Wear an N95 whenever you step out", "why": "A well-sealed N95 filters most of the fine smog particles that reach deep into the lungs.", "time_slot": "Every time outdoors"},
+    "shift_exercise": {"title": "Move your workout to the cleanest window", "why": "Hard breathing during exercise pulls in far more pollution, so timing matters most here.", "time_slot": null},
+    "indoor_exercise": {"title": "Exercise indoors today", "why": "No daylight hour is clean enough for heavy breathing outdoors, so a home workout protects your lungs.", "time_slot": "Your usual workout time"},
+    "kids_indoor_play": {"title": "Keep children's play indoors", "why": "Children breathe faster for their size and their lungs are still developing.", "time_slot": "After school"},
+    "car_recirculation": {"title": "Set the car air to recirculate", "why": "Closed windows and recirculation block much of the exhaust from vehicles around you.", "time_slot": "Every commute"},
+    "avoid_rush_hour": {"title": "Travel outside rush hour", "why": "Traffic fumes peak at rush hour, so even a small shift lowers what you breathe on the road.", "time_slot": "Late morning"},
+    "ozone_morning": {"title": "Be active before mid-morning", "why": "Ozone builds up in afternoon sunlight, so early mornings are easier on the lungs.", "time_slot": "Before 10:00"},
+    "plan_around_spike": {"title": "Stay in during the forecast spike", "why": "A sharp pollution spike is coming; finishing errands early avoids the worst hours.", "time_slot": "During the spike"},
+    "close_windows": {"title": "Keep doors and windows shut", "why": "A sealed home keeps a large share of outdoor smog from drifting inside.", "time_slot": "All day"},
+    "air_out_window": {"title": "Air out the home briefly", "why": "A short airing in the cleanest hour clears stale air and cooking fumes without letting in the worst smog.", "time_slot": null},
+    "run_purifier": {"title": "Run the purifier in the main room", "why": "Filtering one closed room gives the most vulnerable family members a clean-air refuge.", "time_slot": "All day, especially at night"},
+    "get_purifier": {"title": "Set up a clean-air room", "why": "A HEPA purifier, or a budget fan-and-filter, turns one room into a refuge from the smog.", "time_slot": null},
+    "kitchen_exhaust": {"title": "Vent the kitchen while cooking", "why": "Cooking smoke adds to the smog indoors; an exhaust fan or chimney carries it out.", "time_slot": "While cooking"},
+    "stop_indoor_smoke": {"title": "No smoke, incense or coils indoors", "why": "Indoor smoke piles fine particles on top of the already polluted outdoor air.", "time_slot": null},
+    "damp_cleaning": {"title": "Wet-mop instead of sweeping", "why": "Sweeping throws settled dust back into the air you breathe.", "time_slot": "Daily cleaning"},
+    "clean_cooking_fuel": {"title": "Switch to LPG, PNG or induction", "why": "Wood and kerosene smoke is one of the biggest sources of indoor pollution in Indian homes.", "time_slot": null},
+    "clean_heating": {"title": "Replace the coal or wood heater", "why": "Burning fuel indoors fills the room with smoke and can release carbon monoxide.", "time_slot": null},
+    "public_transport": {"title": "Take the metro or bus", "why": "Fewer private vehicles on the road means less exhaust for everyone in the neighbourhood.", "time_slot": "Your commute"},
+    "walk_or_cycle": {"title": "Walk or cycle on cleaner days", "why": "Short trips without a vehicle cut emissions and add healthy activity when the air allows.", "time_slot": "Cleaner days"},
+    "work_from_home_day": {"title": "Work from home one day a week", "why": "Skipping a commute on the worst day cuts both your emissions and your exposure.", "time_slot": "Worst forecast day"},
+    "carpool": {"title": "Carpool on your route", "why": "Sharing the car halves the emissions of each trip.", "time_slot": "Your commute"},
+    "report_burning": {"title": "Report open burning in your area", "why": "Garbage, leaf and crop burning feed winter smog; community reporting gets it stopped.", "time_slot": null}
+  }
+}

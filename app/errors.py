@@ -13,6 +13,12 @@ class SmogWiseError(Exception):
             self.status_code = status_code
 
 
+class InvalidRequestError(SmogWiseError):
+    """The request is well-formed JSON but asks for something outside the allowed limits."""
+
+    status_code = 400
+
+
 class UpstreamServiceError(SmogWiseError):
     """An external data service (air quality, weather, geocoding) failed or returned unusable data."""
 

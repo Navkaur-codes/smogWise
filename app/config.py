@@ -34,7 +34,7 @@ class Settings(BaseSettings):
     # For reasoning models (gpt-oss): low effort leaves most of the token budget for the JSON plan.
     # Set to an empty value for models that do not accept this parameter.
     groq_reasoning_effort: str | None = "low"
-    groq_max_tokens: int = 2500
+    groq_max_tokens: int = 3500
     groq_temperature: float = 0.3
     groq_timeout_s: float = 45.0
 

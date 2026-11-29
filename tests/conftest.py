@@ -1,12 +1,15 @@
 """Shared test factories. Nothing here touches the network."""
 
+from collections.abc import Iterator
 from datetime import datetime, timedelta
 from typing import Any
 
 import pytest
+from fastapi.testclient import TestClient
 
-from app.config import Settings
+from app.config import Settings, get_settings
 from app.data.air_quality import load_fixture_snapshot
+from app.main import create_app
 from app.schemas import AirSnapshot, HourPoint, PollutantReadings
 
 START = datetime(2026, 11, 29, 0, 0)
@@ -44,3 +47,30 @@ def settings() -> Settings:
 def delhi() -> AirSnapshot:
     """The recorded Delhi winter snapshot."""
     return load_fixture_snapshot()
+
+
+@pytest.fixture
+def client(settings: Settings) -> Iterator[TestClient]:
+    """App with fixture air data and the mock AI; the lifespan (shared HTTP client) runs."""
+    app = create_app(settings)
+    app.dependency_overrides[get_settings] = lambda: settings
+    with TestClient(app) as test_client:
+        yield test_client
+
+
+PLAN_BODY: dict[str, Any] = {
+    "location": {"latitude": 28.6139, "longitude": 77.209, "name": "New Delhi"},
+    "profile": {
+        "household": {"adults": 2, "children": 1, "respiratory": 1},
+        "commute_mode": "two_wheeler",
+        "commute_km": 6,
+        "exercise": "morning",
+        "cooking_fuel": "lpg_png",
+        "heating": "none",
+        "indoor_smoke": False,
+        "has_purifier": True,
+        "room_m2": 14,
+        "has_n95": True,
+    },
+    "language": "en",
+}
